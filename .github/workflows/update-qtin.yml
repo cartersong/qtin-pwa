@@ -1,0 +1,40 @@
+name: Update QTin Passages Daily
+
+on:
+  schedule:
+    # 매일 한국시간(KST) 오전 6:00 = UTC 21:00
+    - cron: '0 21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-passages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run passages auto-updater
+        env:
+          # (선택) 우리들교회 YouTube 채널 ID를 GitHub Secrets에 등록하면 RSS도 함께 확인합니다.
+          QTIN_YOUTUBE_CHANNEL_ID: ${{ secrets.QTIN_YOUTUBE_CHANNEL_ID }}
+        run: python3 scripts/update_passages.py
+
+      - name: Commit and push if passages.json changed
+        run: |
+          if [ -n "$(git status --porcelain passages.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add passages.json
+            git commit -m "chore: auto-update confirmed QTin passages ($(date -u +%Y-%m-%d))"
+            git push
+          else
+            echo "No changes to passages.json."
+          fi
