@@ -1746,7 +1746,7 @@
                 <span class="text-[#B4653E]">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
               </div>
               <div class="grid grid-cols-7 gap-1.5">${cells}</div>
-              <p class="text-[11.5px] text-[#6E7771] pt-1">※ 2026년 12월 21일 최신 확인분 기준이며, 미확인 날짜는 추측 없이 <strong>확인 중</strong>으로 표시했습니다.</p>
+              <p class="text-[11.5px] text-[#6E7771] pt-1">※ 확인된 본문 일정(<code>passages.json</code>)을 자동 반영하며, 미확인 날짜는 추측 없이 <strong>확인 중</strong>으로 표시했습니다.</p>
             ` : `
               <div class="space-y-1.5 max-h-[55vh] overflow-y-auto pr-1">
                 ${monthDates.map(iso => {
@@ -2470,6 +2470,39 @@
       closeInstallModal();
     };
 
+    // Dynamic network-first loader for ./passages.json (preserves localStorage QT records)
+    async function syncExternalPassages() {
+      try {
+        const res = await fetch('./passages.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return false;
+        const data = await res.json();
+        const incoming = data && data.passages ? data.passages : data;
+        if (!incoming || typeof incoming !== 'object') return false;
+
+        let changed = false;
+        Object.keys(incoming).forEach((dateKey) => {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
+          const item = incoming[dateKey];
+          if (!item || !item.ref) return;
+          if (!PASSAGES[dateKey] || JSON.stringify(PASSAGES[dateKey]) !== JSON.stringify(item)) {
+            PASSAGES[dateKey] = item;
+            changed = true;
+          }
+        });
+
+        if (changed) {
+          CONFIRMED_DATES.length = 0;
+          Object.keys(PASSAGES).sort().forEach((d) => CONFIRMED_DATES.push(d));
+          renderAll();
+          showToast('최신 본문 일정이 자동으로 업데이트되었습니다.');
+        }
+        return changed;
+      } catch (e) {
+        // Offline or local file:// preview — gracefully keep embedded baseline passages
+        return false;
+      }
+    }
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -2477,6 +2510,7 @@
     }
     // Boot
     initApp();
+    syncExternalPassages();
   </script>
 </body>
 </html>
