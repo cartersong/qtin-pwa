@@ -1,0 +1,2482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1E4235" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="큐티인" />
+  <meta name="description" content="말씀 맞춤 AI 창작과 다듬기를 지원하는 큐티인 미니앱" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>큐티인</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg-paper: #F8F5EE;
+      --bg-card: #FFFFFF;
+      --bg-soft: #EEF2EE;
+      --bg-warm: #F5ECE4;
+      --pine: #1E4235;
+      --pine-mid: #2E5C4B;
+      --pine-light: #E4EDE8;
+      --terra: #B4653E;
+      --terra-soft: #F9EFE9;
+      --ink: #1E2421;
+      --ink-muted: #5C6560;
+      --line: #E2DDD3;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      background: var(--bg-paper);
+      color: var(--ink);
+      font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      line-height: 1.6;
+    }
+
+    .font-serif-kr {
+      font-family: 'Noto Serif KR', 'Nanum Myeongjo', 'Batang', serif;
+    }
+
+    .paper-card {
+      background: var(--bg-card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 2px 14px rgba(30, 66, 53, 0.04);
+    }
+
+    .soft-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--pine-light);
+      color: var(--pine);
+    }
+
+    .terra-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--terra-soft);
+      color: var(--terra);
+    }
+
+    .btn-primary {
+      background: var(--pine);
+      color: #fff;
+      border-radius: 12px;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+    .btn-primary:hover { background: var(--pine-mid); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-terra {
+      background: var(--terra);
+      color: #fff;
+      border-radius: 12px;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+    .btn-terra:hover { background: #9C5330; }
+    .btn-terra:active { transform: scale(0.98); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      font-weight: 500;
+      transition: all 0.16s ease;
+    }
+    .btn-outline:hover { background: var(--bg-soft); border-color: #C7D1CA; }
+
+    .verse-row {
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+    }
+    .verse-row:hover {
+      background: #F4F7F4;
+    }
+    .verse-row.selected {
+      background: #EBF3EE;
+      border-color: #B4CBBF;
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.9); opacity: 0.9; }
+      70% { transform: scale(1.45); opacity: 0; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .mic-listening {
+      background: #DC2626 !important;
+      color: #FFFFFF !important;
+      border-color: #DC2626 !important;
+      position: relative;
+    }
+    .mic-listening::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 12px;
+      border: 2px solid #EF4444;
+      animation: pulse-ring 1.2s ease-out infinite;
+      pointer-events: none;
+    }
+
+    .qt-textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: var(--ink);
+      background: #FCFAF6;
+      resize: vertical;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .qt-textarea:focus {
+      outline: none;
+      border-color: var(--pine);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(30, 66, 53, 0.09);
+    }
+
+    .qt-input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      color: var(--ink);
+      background: #FFFFFF;
+    }
+    .qt-input:focus {
+      outline: none;
+      border-color: var(--pine);
+      box-shadow: 0 0 0 3px rgba(30, 66, 53, 0.08);
+    }
+
+    .chip-active {
+      background: var(--pine) !important;
+      color: #fff !important;
+      border-color: var(--pine) !important;
+    }
+
+    .hide-scroll::-webkit-scrollbar { display: none; }
+    .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .fade-in {
+      animation: fadeInUp 0.22s ease-out;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-backdrop {
+      background: rgba(20, 32, 27, 0.48);
+      backdrop-filter: blur(3px);
+    }
+  </style>
+</head>
+<body class="min-h-screen" style="padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-[#E2DDD3]/90 bg-[#F8F5EE]/95 backdrop-blur-md">
+    <div class="mx-auto max-w-2xl px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-[#1E4235] text-[#F8F5EE] flex items-center justify-center shrink-0 shadow-sm">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18"></path>
+            <path d="M5 10c3-1 5-3 7-7 2 4 4 6 7 7"></path>
+            <path d="M4 17c3.5-1.2 6-1.2 8 1 2-2.2 4.5-2.2 8-1"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-[15.5px] font-bold tracking-tight text-[#1E4235] truncate">큐티인</h1>
+            <span class="terra-badge shrink-0">창작 에디션</span>
+          </div>
+          <p id="headerDateLabel" class="text-[11.5px] text-[#5C6560] truncate">2026년 12월 21일 (월) · 개역한글</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnOpenInstallGuide" onclick="openInstallModal()" class="btn-outline px-2.5 py-1.5 text-[12px] flex items-center gap-1 text-[#1E4235] border-[#C9DBD0]" title="홈 화면에 추가 안내">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+          <span class="hidden sm:inline">앱 설치</span>
+        </button>
+        <button id="btnOpenQuickCreate" class="btn-terra px-3 py-1.5 text-[12px] flex items-center gap-1 shadow-sm" title="키워드로 5개 항목 한 번에 초안 창작">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>
+          <span>한 번에 창작</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="mx-auto max-w-2xl px-4 pt-4">
+    <!-- Voice status notice banner (only shown when error/info) -->
+    <div id="voiceNoticeBanner" class="hidden mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[12.5px] text-amber-900 flex items-start justify-between gap-2">
+      <div class="flex items-start gap-2">
+        <svg class="mt-0.5 shrink-0 text-amber-600" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+        <span id="voiceNoticeText"></span>
+      </div>
+      <button onclick="document.getElementById('voiceNoticeBanner').classList.add('hidden')" class="text-amber-700 hover:text-amber-950 font-bold text-xs px-1">✕</button>
+    </div>
+
+    <!-- Active Tab Views -->
+    <section id="viewToday" class="fade-in"></section>
+    <section id="viewCalendar" class="hidden fade-in"></section>
+    <section id="viewPrayers" class="hidden fade-in"></section>
+    <section id="viewHistory" class="hidden fade-in"></section>
+  </main>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 border-t border-[#E2DDD3] bg-[#FFFFFF]/95 backdrop-blur-md" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+    <div class="mx-auto max-w-2xl grid grid-cols-4 h-16 px-2">
+      <button class="nav-tab flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium" data-tab="today">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>오늘의 큐티</span>
+      </button>
+      <button class="nav-tab flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium" data-tab="calendar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>큐티 캘린더</span>
+      </button>
+      <button class="nav-tab flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium" data-tab="prayers">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span>기도노트</span>
+      </button>
+      <button class="nav-tab flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium" data-tab="history">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+        <span>최근기록</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Unified Batch AI Creative Modal ('한 번에 초안 창작하기') -->
+  <div id="batchCreateModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#FFFFFF] w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#E2DDD3] max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#EFEBE2] flex items-center justify-between bg-[#F9F6F0]">
+        <div>
+          <h3 class="text-[16px] font-bold text-[#1E4235] flex items-center gap-1.5">
+            <span>한 번에 초안 창작하기</span>
+            <span class="terra-badge">AI 창작</span>
+          </h3>
+          <p id="batchModalPassage" class="text-[12px] text-[#5C6560] mt-0.5"></p>
+        </div>
+        <button onclick="closeBatchModal()" class="w-8 h-8 rounded-full hover:bg-[#E7E2D7] flex items-center justify-center text-[#5C6560]">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div>
+          <label class="block text-[12.5px] font-semibold text-[#1E4235] mb-1.5">오늘 나누고 싶은 키워드나 상황 (2~5개 권장)</label>
+          <div class="flex gap-2">
+            <input id="batchKeywords" type="text" class="qt-input" placeholder="예: 직장 스트레스, 조급함, 가족과의 대화" />
+            <button id="micBatchKeywords" onclick="toggleVoiceInput('batchKeywords', 'micBatchKeywords', true)" class="btn-outline px-2.5 shrink-0 text-[12px] flex items-center gap-1" title="말로 입력">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+            </button>
+          </div>
+          <div id="batchTopicChips" class="flex flex-wrap gap-1.5 mt-2"></div>
+        </div>
+        <div>
+          <label class="block text-[12.5px] font-semibold text-[#1E4235] mb-1.5">문체 / 어조 선택</label>
+          <div id="batchToneButtons" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="generateBatchPreview()" class="btn-terra flex-1 py-2.5 text-[13.5px]">맞춤 5단계 초안 생성하기</button>
+        </div>
+        <div id="batchPreviewArea" class="hidden space-y-3 pt-2 border-t border-[#EFEBE2]"></div>
+      </div>
+      <div id="batchFooterActions" class="hidden px-5 py-3.5 border-t border-[#EFEBE2] bg-[#FAF8F3] flex flex-wrap gap-2 justify-end">
+        <button onclick="closeBatchModal()" class="btn-outline px-3.5 py-2 text-[12.5px]">닫기 / 원문 유지</button>
+        <button onclick="generateBatchPreview(true)" class="btn-outline px-3.5 py-2 text-[12.5px] text-[#B4653E] border-[#E4C2B0]">다시 창작하기</button>
+        <button onclick="applyBatchDraft('append')" class="btn-outline px-3.5 py-2 text-[12.5px]">전체 이어 붙이기</button>
+        <button onclick="applyBatchDraft('replace')" class="btn-primary px-4 py-2 text-[12.5px]">전체 이 글로 채우기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Preview Modal ('공유할 글 미리보기') -->
+  <div id="shareModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#FFFFFF] w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#E2DDD3] max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#EFEBE2] flex items-center justify-between bg-[#F9F6F0]">
+        <div>
+          <h3 class="text-[16px] font-bold text-[#1E4235]">공유할 글 미리보기</h3>
+          <p class="text-[11.5px] text-[#5C6560]">목장 나눔·단체방에 그대로 붙여넣을 수 있도록 정리했어요.</p>
+        </div>
+        <button onclick="closeShareModal()" class="w-8 h-8 rounded-full hover:bg-[#E7E2D7] flex items-center justify-center text-[#5C6560]">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1">
+        <pre id="sharePreviewText" class="whitespace-pre-wrap break-words text-[13px] leading-relaxed font-sans bg-[#FAF8F3] border border-[#E2DDD3] rounded-xl p-4 text-[#1E2421]"></pre>
+      </div>
+      <div class="px-5 py-3.5 border-t border-[#EFEBE2] flex gap-2 justify-end bg-[#FFFFFF]">
+        <button onclick="closeShareModal()" class="btn-outline px-4 py-2 text-[13px]">닫기</button>
+        <button onclick="copyShareText()" class="btn-primary px-5 py-2 text-[13px]">전체 복사하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PWA Install Guide Modal ('홈 화면에 추가 안내') -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#FFFFFF] w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#E2DDD3] overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#EFEBE2] flex items-center justify-between bg-[#F9F6F0]">
+        <div>
+          <h3 class="text-[16px] font-bold text-[#1E4235]">홈 화면에 추가 안내</h3>
+          <p class="text-[11.5px] text-[#5C6560]">주소창 없는 전체 화면 앱처럼 큐티인을 실행할 수 있어요.</p>
+        </div>
+        <button onclick="closeInstallModal()" class="w-8 h-8 rounded-full hover:bg-[#E7E2D7] flex items-center justify-center text-[#5C6560]">✕</button>
+      </div>
+      <div class="p-5 space-y-3.5 text-[13px] leading-relaxed text-[#2C332F]">
+        <div id="pwaDirectInstallWrap" class="hidden">
+          <button onclick="triggerPwaInstall()" class="btn-primary w-full py-2.5 text-[13.5px]">지금 큐티인 앱 설치하기</button>
+        </div>
+        <div class="rounded-xl bg-[#F4F8F5] border border-[#CFE0D6] p-3.5 space-y-1">
+          <p class="font-bold text-[#1E4235]">Android (Chrome · 삼성 인터넷)</p>
+          <p>우측 상단 <strong>⋮</strong> (또는 하단 메뉴 <strong>≡</strong>) → <strong>홈 화면에 추가</strong> 또는 <strong>앱 설치</strong>를 눌러 주세요.</p>
+        </div>
+        <div class="rounded-xl bg-[#FCF7F3] border border-[#E7CFC1] p-3.5 space-y-1">
+          <p class="font-bold text-[#9C5330]">iPhone (Safari)</p>
+          <p>하단 <strong>공유 버튼(□↑)</strong> → <strong>홈 화면에 추가</strong>를 선택하면 앱 아이콘으로 바로 실행됩니다.</p>
+        </div>
+        <div class="rounded-xl bg-[#FAF8F3] border border-[#E2DDD3] p-3 text-[12px] text-[#5C6560]">
+          이 HTML 파일에는 Web App Manifest와 SVG 아이콘이 내장되어 있습니다. Netlify Drop이나 GitHub Pages(HTTPS)에 올리면 안드로이드에서 주소창 없는 전체 화면(standalone) 모드로 깔끔하게 동작합니다.
+        </div>
+      </div>
+      <div class="px-5 py-3 border-t border-[#EFEBE2] flex justify-end bg-[#FFFFFF]">
+        <button onclick="closeInstallModal()" class="btn-primary px-5 py-2 text-[13px]">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal (no confirm()) -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl border border-[#E2DDD3] shadow-xl p-5">
+      <h3 class="text-[15.5px] font-bold text-[#1E2421]">정말 삭제할까요?</h3>
+      <p id="deleteModalDesc" class="text-[13px] text-[#5C6560] mt-1.5 leading-relaxed">삭제한 기록은 다시 복구할 수 없습니다.</p>
+      <div class="flex gap-2 justify-end mt-5">
+        <button onclick="closeDeleteModal()" class="btn-outline px-4 py-2 text-[13px]">취소</button>
+        <button id="btnConfirmDelete" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-[13px]">삭제하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-all duration-200 px-4 py-2.5 rounded-full bg-[#1E4235] text-white text-[13px] font-medium shadow-lg whitespace-nowrap"></div>
+
+  <script>
+    // =========================================================================
+    // 1. Storage Namespace & Constants (Strictly separate from first QT app)
+    // =========================================================================
+    const STORE_KEYS = {
+      RECORDS: 'qt_v2_creative_records',
+      PRAYERS: 'qt_v2_creative_prayers',
+      DRAFT: 'qt_v2_creative_draft',
+      PREFS: 'qt_v2_creative_prefs'
+    };
+
+    const TODAY_DATE = '2026-12-21';
+
+    const TONES = [
+      { id: 'plain', label: '담백하게' },
+      { id: 'warm', label: '따뜻하게' },
+      { id: 'prayerful', label: '간절한 기도투' },
+      { id: 'concise', label: '짧고 명확하게' }
+    ];
+
+    const FIELD_META = {
+      meditation: { label: '묵상하기', placeholder: '말씀을 통해 마음에 와닿은 생각이나 오늘 나의 이야기를 자유롭게 적어 보세요.' },
+      application: { label: '적용하기', placeholder: '오늘 구체적으로 실천할 작은 한 걸음을 적어 보세요.' },
+      thanks: { label: '감사', placeholder: '오늘 본문과 일상 속에서 발견한 감사 제목을 적어 보세요.' },
+      repentance: { label: '회개', placeholder: '말씀의 빛 앞에서 내려놓거나 돌이키고 싶은 모습을 솔직히 적어 보세요.' },
+      prayer: { label: '기도하기', placeholder: '묵상과 감사, 회개를 담아 주님께 드리는 기도를 적어 보세요.' }
+    };
+
+    const QT_STEPS = [
+      { id: 0, label: '본문' },
+      { id: 1, label: '살펴보기' },
+      { id: 2, label: '묵상하기' },
+      { id: 3, label: '적용하기' },
+      { id: 4, label: '기도하기' }
+    ];
+
+    // =========================================================================
+    // 2. Verified Passage Database (Public-domain 개역한글 + fresh commentary)
+    // =========================================================================
+    const PASSAGES = {
+      '2026-12-16': {
+        date: '2026-12-16',
+        dayLabel: '수',
+        sourceLabel: '확인됨 · 개역한글',
+        title: '헛된 의지를 내려놓고 공의의 주를 바라보다',
+        ref: '예레미야애가 4:11-22',
+        summary: '예루살렘의 붕괴를 통해 지도자들의 타락과 헛된 인간적 의지의 한계를 애통하게 기록하며, 징계 끝에 회복을 약속하시는 하나님의 주권을 바라보게 하는 말씀입니다.',
+        keyThemes: ['헛된 의지', '하나님의 공의', '지도자의 책임', '징계와 회복'],
+        suggestedTopics: ['인간적 의지', '리더십과 책임', '실패 속 회개', '기다림과 회복'],
+        actionChips: [
+          '사람이나 환경보다 하나님께 먼저 도움 구하는 짧은 기도하기',
+          '내가 맡은 자리에서 정직하지 못했던 말·행동 한 가지 돌아보기',
+          '지친 이웃에게 섣부른 판단 대신 따뜻한 위로 건네기'
+        ],
+        commentary: '예레미야애가 4장의 후반부는 무너진 성읍을 바라보는 선지자의 깊은 탄식으로 가득합니다. 세상의 왕들도 무너지지 않으리라 믿었던 예루살렘 성문이 열린 까닭은 단순한 외적의 강함이 아니라, 그 안의 선지자와 제사장들이 의인의 피를 흘리며 영적 책임을 저버렸기 때문이었습니다(13절). 백성 또한 구원할 힘 없는 이방 나라만 눈이 상하도록 바라보다가(17절) 헛된 소망을 거두어야 했습니다. 그러나 22절은 심판이 끝이 아님을 선언합니다. 죄악의 형벌이 다한 자리에서 주께서는 다시 사로잡혀 가지 않게 하시는 회복의 문을 열어 두십니다.',
+        questions: [
+          '내가 하나님보다 먼저 기대며 눈이 상하도록 바라보고 있는 "구원치 못할 도움"은 무엇입니까?',
+          '가정·일터·공동체에서 내가 맡은 영적·도덕적 책임을 소홀히 여겼던 순간은 언제입니까?',
+          '징계와 실패의 끝자락에서도 주님의 회복 약속(22절)을 붙들기 위해 오늘 내려놓을 것은 무엇입니까?'
+        ],
+        verses: [
+          { n: 11, t: '여호와께서 분을 발하시며 맹렬한 노를 쏟으심이여 시온에 불을 피우사 그 지대를 사르셨도다' },
+          { n: 12, t: '대적과 원수가 예루살렘 성문으로 들어갈 줄은 세상 열왕과 천하 모든 백성이 믿지 못하였었도다' },
+          { n: 13, t: '그 선지자들의 죄와 제사장들의 죄악을 인함이니 저희가 성읍 중에서 의인의 피를 흘렸도다' },
+          { n: 14, t: '저희가 거리에서 소경같이 방황함이여 그 옷이 피에 더러웠으므로 사람이 만질 수 없도다' },
+          { n: 15, t: '사람이 저희에게 외쳐 이르기를 부정하다 가라, 가라, 가라, 만지지 말라 하였음이여 저희가 도망하여 방황할 때에 이방인이 이르기를 저희가 다시는 여기 거하지 못하리라 하였도다' },
+          { n: 16, t: '여호와께서 노하여 흩으시고 다시 권고치 아니하시리니 저희가 제사장들을 높이지 아니하였으며 장로들을 대접지 아니하였음이로다' },
+          { n: 17, t: '우리가 헛되이 도움을 바라므로 우리 눈이 상함이여 우리를 구원치 못할 나라를 바라보고 바라보았도다' },
+          { n: 18, t: '저희가 우리 자취를 엿보니 우리가 거리에 행할 수 없음이여 우리의 끝이 가깝고 우리의 날이 다하였고 우리의 마지막이 이르렀도다' },
+          { n: 19, t: '우리를 쫓는 자가 공중의 독수리보다 빠름이여 산꼭대기에서도 쫓고 광야에도 매복하였도다' },
+          { n: 20, t: '우리의 콧김 곧 여호와의 기름 부으신 자가 저희 함정에 빠졌음이여 우리가 저를 가리키며 전에 이르기를 우리가 저의 그늘 아래서 열국 중에 살겠다 하던 자로다' },
+          { n: 21, t: '우스 땅에 거하는 처녀 에돔아 즐거워하며 기뻐하려무나 잔이 네게도 이를지니 네가 취하여 벌거벗으리라' },
+          { n: 22, t: '처녀 시온아 네 죄악의 형벌이 다하였으니 주께서 다시는 너로 사로잡혀 가지 아니하게 하시리로다 처녀 에돔아 주께서 네 죄악을 벌하시며 네 허물을 드러내시리로다' }
+        ]
+      },
+      '2026-12-18': {
+        date: '2026-12-18',
+        dayLabel: '금',
+        sourceLabel: '확인됨 · 개역한글',
+        title: '빛 가운데 행하는 사귐과 정직한 자백',
+        ref: '요한일서 1:1-10',
+        summary: '눈으로 보고 손으로 만진 생명의 말씀을 증언하며, 어둠이 조금도 없으신 빛이신 하나님과 참된 사귐을 누리는 길이 정직한 죄의 자백에 있음을 일깨우는 본문입니다.',
+        keyThemes: ['생명의 말씀', '하나님은 빛', '참된 사귐', '정직한 자백'],
+        suggestedTopics: ['숨긴 마음', '관계의 회복', '정직과 고백', '기쁨의 회복'],
+        actionChips: [
+          '그동안 합리화했던 작은 허물 하나를 주님 앞에 솔직히 고백하기',
+          '어색해진 가족·동료에게 먼저 안부 메시지 보내기',
+          '잠들기 전 오늘의 감사를 세 문장으로 기록하며 빛 안에 머물기'
+        ],
+        commentary: '사도 요한은 관념이 아니라 역사 속에서 직접 듣고 보고 손으로 만진 예수 그리스도를 "생명의 말씀"으로 소개합니다(1절). 이 복음을 전하는 목적은 성도가 하나님과 더불어, 그리고 서로와 더불어 충만한 기쁨의 사귐을 누리게 하기 위함입니다(3-4절). 하나님은 빛이시기에 어둠 속에 숨긴 채로 사귐을 말할 수 없습니다(5-6절). 반대로 자신의 죄를 숨기지 않고 정직하게 자백할 때, 미쁘시고 의로우신 주께서 예수님의 피로 모든 불의를 깨끗게 씻어 주시고 깨어진 사귐을 회복시키십니다(7, 9절).',
+        questions: [
+          '최근 나는 하나님과 사람 앞에서 괜찮은 척 포장하며 어둠 속에 감추어 둔 마음이 있습니까?',
+          '정직하게 죄를 자백할 때 깨끗케 하신다는 약속(9절)이 오늘 내 관계의 어떤 부분을 회복시키길 원하십니까?',
+          '내 삶의 기쁨이 마르는 이유를 환경이 아니라 "하나님과의 사귐"의 자리에서 돌아본다면 무엇을 발견하게 됩니까?'
+        ],
+        verses: [
+          { n: 1, t: '태초부터 있는 생명의 말씀에 관하여는 우리가 들은 바요 눈으로 본 바요 주목하고 우리 손으로 만진 바라' },
+          { n: 2, t: '이 생명이 나타내신바 된지라 이 영원한 생명을 우리가 보았고 증거하여 너희에게 전하노니 이는 아버지와 함께 계시다가 우리에게 나타내신바 된 자니라' },
+          { n: 3, t: '우리가 보고 들은 바를 너희에게도 전함은 너희로 우리와 사귐이 있게 하려 함이니 우리의 사귐은 아버지와 그 아들 예수 그리스도와 함께 함이라' },
+          { n: 4, t: '우리가 이것을 씀은 우리의 기쁨이 충만케 하려 함이로라' },
+          { n: 5, t: '우리가 저에게서 듣고 너희에게 전하는 소식이 이것이니 곧 하나님은 빛이시라 그에게는 어두움이 조금도 없으시니라' },
+          { n: 6, t: '만일 우리가 하나님과 사귐이 있다 하고 어두운 가운데 행하면 거짓말을 하고 진리를 행치 아니함이거니와' },
+          { n: 7, t: '저가 빛 가운데 계신것 같이 우리도 빛 가운데 행하면 우리가 서로 사귐이 있고 그 아들 예수의 피가 우리를 모든 죄에서 깨끗하게 하실 것이요' },
+          { n: 8, t: '만일 우리가 죄 없다하면 스스로 속이고 또 진리가 우리 속에 있지 아니할 것이요' },
+          { n: 9, t: '만일 우리가 우리 죄를 자백하면 저는 미쁘시고 의로우사 우리 죄를 사하시며 모든 불의에서 우리를 깨끗케 하실 것이요' },
+          { n: 10, t: '만일 우리가 범죄하지 아니하였다 하면 하나님을 거짓말 하는 자로 만드는 것이니 또한 그의 말씀이 우리 속에 있지 아니하니라' }
+        ]
+      },
+      '2026-12-20': {
+        date: '2026-12-20',
+        dayLabel: '일',
+        sourceLabel: '확인됨 · 개역한글',
+        title: '지나가는 세상을 넘어 영원한 뜻을 행하다',
+        ref: '요한일서 2:12-17',
+        summary: '자녀·아비·청년으로 불리는 믿음의 공동체에게 구원의 은혜를 상기시키며, 육신의 정욕·안목의 정욕·이생의 자랑 대신 하나님의 뜻을 선택하도록 권면하는 말씀입니다.',
+        keyThemes: ['죄 사함의 은혜', '세상을 사랑치 말라', '정욕의 한계', '영원한 뜻'],
+        suggestedTopics: ['비교와 조급함', '소비와 욕심', '체면과 인정욕구', '영원한 가치'],
+        actionChips: [
+          '불필요한 SNS 비교·쇼핑 스크롤을 30분 줄이고 말씀 5분 더 읽기',
+          '체면이나 남의 시선 때문에 미뤘던 솔직한 결정 하나 내리기',
+          '오늘 나의 시간과 지갑이 어디에 가장 먼저 쓰이는지 점검하기'
+        ],
+        commentary: '사도 요한은 성도들을 자녀·아비·청년이라 부르며 죄 사함의 확신, 하나님을 아는 깊이, 그리고 말씀을 품고 악한 자를 이긴 힘을 먼저 격려합니다(12-14절). 그런 다음 분명한 경고를 덧붙입니다. "이 세상이나 세상에 있는 것들을 사랑치 말라"(15절). 여기서 말하는 세상은 하나님 없이 자신을 높이려는 욕망의 질서, 곧 육신의 정욕·안목의 정욕·이생의 자랑입니다(16절). 눈에 보이는 화려함은 결국 지나가 버리지만, 오늘 작더라도 하나님의 뜻을 따라 살아가는 사람은 영원히 거하게 됩니다(17절).',
+        questions: [
+          '요한이 말한 "육신의 정욕, 안목의 정욕, 이생의 자랑" 가운데 요즘 내 마음을 가장 크게 흔드는 것은 무엇입니까?',
+          '이미 죄 사함을 받고 아버지를 안다는 은혜(12-14절)를 오늘 내 불안한 자리에 어떻게 다시 붙들 수 있을까요?',
+          '곧 지나갈 것 대신 "영원히 거하는 하나님의 뜻"을 위해 오늘 내가 내려놓거나 선택할 한 가지는 무엇입니까?'
+        ],
+        verses: [
+          { n: 12, t: '자녀들아 내가 너희에게 쓰는 것은 너희 죄가 그의 이름으로 말미암아 사함을 얻음이요' },
+          { n: 13, t: '아비들아 내가 너희에게 쓰는 것은 너희가 태초부터 계신 이를 앎이요 청년들아 내가 너희에게 쓰는 것은 너희가 악한 자를 이기었음이니라' },
+          { n: 14, t: '아이들아 내가 너희에게 쓴 것은 너희가 아버지를 알았음이요 아비들아 내가 너희에게 쓴 것은 너희가 태초부터 계신 이를 알았음이요 청년들아 내가 너희에게 쓴 것은 너희가 강하고 하나님의 말씀이 너희 속에 거하시고 너희가 흉악한 자를 이기었음이라' },
+          { n: 15, t: '이 세상이나 세상에 있는 것들을 사랑치 말라 누구든지 세상을 사랑하면 아버지의 사랑이 그 속에 있지 아니하니' },
+          { n: 16, t: '이는 세상에 있는 모든 것이 육신의 정욕과 안목의 정욕과 이생의 자랑이니 다 아버지께로 좇아 온 것이 아니요 세상으로 좇아 온 것이라' },
+          { n: 17, t: '이 세상도, 그 정욕도 지나가되 오직 하나님의 뜻을 행하는 이는 영원히 거하느니라' }
+        ]
+      },
+      '2026-12-21': {
+        date: '2026-12-21',
+        dayLabel: '월',
+        sourceLabel: '오늘 · 확인됨 · 개역한글',
+        isToday: true,
+        title: '기름 부음으로 진리를 분별하고 주 안에 거하라',
+        ref: '요한일서 2:18-27',
+        summary: '거짓된 소리가 가득한 마지막 때에, 처음부터 들은 복음을 마음 깊이 간직하고 성령의 기름 부으심이 가르치는 대로 그리스도 안에 굳게 거하라는 권면입니다.',
+        keyThemes: ['영적 분별력', '처음부터 들은 말씀', '성령의 기름 부음', '주 안에 거함'],
+        suggestedTopics: ['직장 스트레스', '조급함과 불안', '진리 분별', '가족과 관계', '말씀에 거함'],
+        actionChips: [
+          '불안한 정보나 비교의 말을 닫고, 오늘 붙든 한 절을 3번 천천히 소리 내어 읽기',
+          '중요한 결정이나 대화 앞에서 즉각 반응하기 전 10초 멈추어 분별 기도하기',
+          '처음 은혜를 받았던 순간의 말씀을 떠올리며 가족·지인에게 따뜻한 말 건네기'
+        ],
+        commentary: '요한은 지금이 "마지막 때"이며, 예수께서 그리스도이심을 부인하고 공동체를 떠나는 미혹의 세력이 이미 일어나고 있음을 일깨웁니다(18-19, 22절). 그러나 성도가 두려움이나 혼란에 휩쓸릴 이유는 없습니다. 우리 안에는 거룩하신 분께 받은 "기름 부음", 곧 진리를 분별하고 바른 길로 이끄시는 성령께서 거하시기 때문입니다(20, 27절). 미혹이 많을수록 새로운 자극을 좇기보다 "처음부터 들은 것"인 복음을 내 안에 깊이 머물게 할 때(24절), 우리는 흔들리지 않고 영원한 생명의 약속 안에서 주님과 함께 살아가게 됩니다(25, 27절).',
+        questions: [
+          '요즘 내 생각과 감정을 복음에서 멀어지게 하거나 흔들어 놓는 "미혹의 소리"는 무엇입니까?',
+          '새로운 해결책을 밖에서 찾기 전에, 오늘 내 안에 거하시는 성령의 인도하심과 "처음부터 들은 말씀"(24절)으로 돌아갈 자리는 어디입니까?',
+          '불안과 조급함이 밀려올 때 주 안에 머문다는 것(27절)은 오늘 나의 말투·결정·관계에서 어떤 구체적 모습으로 나타날까요?'
+        ],
+        verses: [
+          { n: 18, t: '아이들아 이것이 마지막 때라 적그리스도가 이르겠다 함을 너희가 들은 것과 같이 지금도 많은 적그리스도가 일어났으니 이러므로 우리가 마지막 때인줄 아노라' },
+          { n: 19, t: '저희가 우리에게서 나갔으나 우리에게 속하지 아니하였나니 만일 우리에게 속하였더면 우리와 함께 거하였으려니와 저희가 나간 것은 다 우리에게 속하지 아니함을 나타내려 함이니라' },
+          { n: 20, t: '너희는 거룩하신 자에게서 기름 부음을 받고 모든 것을 아느니라' },
+          { n: 21, t: '내가 너희에게 쓴 것은 너희가 진리를 알지 못함을 인함이 아니라 너희가 앎을 인함이요 또 모든 거짓은 진리에서 나지 않음을 인함이니라' },
+          { n: 22, t: '거짓말 하는 자가 누구뇨 예수께서 그리스도이심을 부인하는 자가 아니뇨 아버지와 아들을 부인하는 그가 적그리스도니' },
+          { n: 23, t: '아들을 부인하는 자에게는 또한 아버지가 없으되 아들을 시인하는 자에게는 아버지도 있느니라' },
+          { n: 24, t: '너희는 처음부터 들은 것을 너희 안에 거하게 하라 처음부터 들은 것이 너희 안에 거하면 너희가 아들의 안과 아버지의 안에 거하리라' },
+          { n: 25, t: '그가 우리에게 약속하신 약속이 이것이니 곧 영원한 생명이니라' },
+          { n: 26, t: '너희를 미혹케 하는 자들에 관하여 내가 이것을 너희에게 썼노라' },
+          { n: 27, t: '너희는 주께 받은바 기름 부음이 너희 안에 거하나니 아무도 너희를 가르칠 필요가 없고 오직 그의 기름 부음이 모든 것을 너희에게 가르치며 또 참되고 거짓이 없으니 너희를 가르치신 그대로 주 안에 거하라' }
+        ]
+      },
+      '2026-12-25': {
+        date: '2026-12-25',
+        dayLabel: '금',
+        sourceLabel: '확인됨 · GQS · 개역한글',
+        title: '먼저 사랑하신 하나님의 사랑 안에서 서로 사랑하다',
+        ref: '요한일서 4:7-13',
+        summary: '성탄의 참된 의미처럼, 하나님이 먼저 독생자를 화목제로 보내신 사랑을 기억하며 눈에 보이는 형제자매를 서로 사랑함으로 하나님이 우리 안에 거하심을 나타내는 말씀입니다.',
+        keyThemes: ['하나님은 사랑', '화목제 되신 아들', '서로 사랑함', '성령의 보증'],
+        suggestedTopics: ['성탄의 은혜', '용서와 화해', '가족 사랑', '먼저 손 내밀기'],
+        actionChips: [
+          '사랑을 표현하기 어색했던 가족·친구 한 사람에게 감사 메시지 보내기',
+          '상대의 부족함을 지적하기 전 내가 먼저 받은 용서를 5초 떠올리기',
+          '가까운 이웃을 위해 작은 나눔이나 따뜻한 식사를 준비하기'
+        ],
+        commentary: '요한일서 4:7-13은 성탄절에 더없이 깊게 울리는 복음의 심장입니다. 사랑은 인간이 만들어 낸 감정이 아니라 하나님께 속한 것이며, 하나님 자체가 사랑이십니다(7-8절). 그 사랑은 추상적인 말이 아니라 우리가 하나님을 사랑하기 전에 먼저 독생자를 세상에 보내어 화목제로 삼으신 사건으로 드러났습니다(9-10절). 보이지 않는 하나님이 오늘 이 땅에서 보이는 방식은 놀랍게도 우리가 "서로 사랑하는 것"입니다(12절). 내 힘이 아니라 우리에게 주신 성령 안에서(13절) 먼저 받은 사랑을 흘려보내는 날이 되기를 소망합니다.',
+        questions: [
+          '내가 자격이 있어서가 아니라 하나님이 "먼저" 나를 사랑하사 아들을 보내셨음(10절)이 오늘 내 마음을 어떻게 위로합니까?',
+          '요즘 내가 내 기준이나 서운함 때문에 사랑하기 어려워하며 거리를 두고 있는 사람은 누구입니까?',
+          '보이지 않는 하나님이 내 삶을 통해 드러나도록, 오늘 작은 말과 행동으로 먼저 내밀 수 있는 사랑은 무엇입니까?'
+        ],
+        verses: [
+          { n: 7, t: '사랑하는 자들아 우리가 서로 사랑하자 사랑은 하나님께 속한것이니 사랑하는 자마다 하나님께로 나서 하나님을 알고' },
+          { n: 8, t: '사랑하지 아니하는 자는 하나님을 알지 못하나니 이는 하나님은 사랑이심이라' },
+          { n: 9, t: '하나님의 사랑이 우리에게 이렇게 나타난바 되었으니 하나님이 자기의 독생자를 세상에 보내심은 저로 말미암아 우리를 살리려 하심이니라' },
+          { n: 10, t: '사랑은 여기 있으니 우리가 하나님을 사랑한 것이 아니요 오직 하나님이 우리를 사랑하사 우리 죄를 위하여 화목제로 그 아들을 보내셨음이니라' },
+          { n: 11, t: '사랑하는 자들아 하나님이 이같이 우리를 사랑하셨은즉 우리도 서로 사랑하는 것이 마땅하도다' },
+          { n: 12, t: '어느 때나 하나님을 본 사람이 없으되 만일 우리가 서로 사랑하면 하나님이 우리 안에 거하시고 그의 사랑이 우리 안에 온전히 이루느니라' },
+          { n: 13, t: '그의 성령을 우리에게 주시므로 우리가 그 안에 거하고 그가 우리 안에 거하시는 줄을 아느니라' }
+        ]
+      },
+      '2027-01-01': {
+        date: '2027-01-01',
+        dayLabel: '금',
+        sourceLabel: '확인됨 · 개역한글',
+        title: '스스로 높이는 길과 주님의 때를 기다리는 지혜',
+        ref: '열왕기상 1:1-10',
+        summary: '새해 첫날, 늙고 쇠약해진 다윗 왕의 공백 속에서 스스로 왕이 되려 한 아도니야의 조급한 야망을 통해 하나님보다 앞서지 않는 겸손을 점검하게 하는 본문입니다.',
+        keyThemes: ['스스로 높임', '조급한 야망', '하나님의 주권', '동역과 분별'],
+        suggestedTopics: ['새해 계획', '내려놓음', '조급함과 통제', '좋은 조언자'],
+        actionChips: [
+          '새해 목표 옆에 "주님께 묻고 기다릴 부분" 한 줄 적어 두기',
+          '내가 앞장서서 통제하려는 일 한 가지를 기도로 맡기기',
+          '나에게 바른 조언을 해 줄 믿음의 동역자에게 새해 인사 건네기'
+        ],
+        commentary: '새해를 여는 열왕기상 1장은 뜻밖에도 노쇠한 다윗 왕의 침실에서 시작됩니다. 영적·정치적 권위가 약해진 틈을 타 아도니야는 "스스로 높여서 이르기를 내가 왕이 되리라"며 병거와 기병을 준비했습니다(5절). 그는 외모가 준수했고(6절) 유력한 지지자들도 얻었지만, 하나님의 뜻과 선지자 나단의 음성은 구하지 않았습니다(8, 10절). 새해를 시작하며 우리는 내 계획과 힘으로 자리를 선점하려는 마음보다, 하나님이 세우시고 인도하시는 때를 신뢰하며 걷는 겸손을 먼저 구해야 합니다.',
+        questions: [
+          '새해를 맞아 내 뜻대로 빠르게 이루고 싶어 "스스로 높아지려"(5절) 하는 영역은 어디입니까?',
+          '내 곁에는 나를 편들며 부추기는 소리보다, 불편하더라도 하나님의 뜻을 말해 주는 나단 같은 동역자가 있습니까?',
+          '상황이 불확실해 보일 때도 내가 먼저 움직이기보다 주님의 주권을 기다리며 맡길 일은 무엇입니까?'
+        ],
+        verses: [
+          { n: 1, t: '다윗왕이 나이 많아 늙으니 이불을 덮어도 따뜻하지 아니한지라' },
+          { n: 2, t: '그 신복들이 왕께 고하되 우리 주 왕을 위하여 젊은 처녀 하나를 구하여 저로 왕을 모셔 봉양하고 왕의 품에 누워 우리 주 왕으로 따뜻하시게 하리이다 하고' },
+          { n: 3, t: '이스라엘 사방 경내에 아리따운 동녀를 구하다가 수넴 여자 아비삭을 얻어 왕께 데려왔으니' },
+          { n: 4, t: '이 동녀는 심히 아리따운 자라 저가 왕을 봉양하며 수종하였으나 왕이 더불어 동침하지 아니하였더라' },
+          { n: 5, t: '때에 학깃의 아들 아도니야가 스스로 높여서 이르기를 내가 왕이 되리라 하고 자기를 위하여 병거와 기병과 전배 오십인을 예비하니' },
+          { n: 6, t: '저는 압살롬의 다음에 난 자요 체용이 심히 준수한 자라 그 부친이 네가 어찌하여 그리 하였느냐 하는 말로 한번도 저를 섭섭하게 한 일이 없었더라' },
+          { n: 7, t: '아도니야가 스루야의 아들 요압과 제사장 아비아달과 모의하니 저희가 좇아 도우나' },
+          { n: 8, t: '제사장 사독과 여호야다의 아들 브나야와 선지자 나단과 시므이와 레이와 다윗에게 속한 용사들은 아도니야와 같이 하지 아니하였더라' },
+          { n: 9, t: '아도니야가 에느로겔 근방 소헬렛 돌 곁에서 양과 소와 살찐 송아지를 잡고 왕자 곧 자기의 모든 동생과 왕의 신복 유다 모든 사람을 다 청하였으나' },
+          { n: 10, t: '선지자 나단과 브나야와 용사들과 자기 동생 솔로몬은 청하지 아니하였더라' }
+        ]
+      },
+      '2027-01-05': {
+        date: '2027-01-05',
+        dayLabel: '화',
+        sourceLabel: '확인됨 · 개역한글',
+        title: '인간의 잔치가 끝나고 하나님이 세우신 왕이 서다',
+        ref: '열왕기상 1:41-53',
+        summary: '솔로몬의 즉위 소식에 아도니야와 그의 손님들이 흩어지고, 두려워 제단 뿔을 잡은 아도니야에게 솔로몬이 선을 행할 기회를 허락하며 공의와 자비를 보여 주는 본문입니다.',
+        keyThemes: ['헛된 잔치의 끝', '다윗의 찬송', '제단 뿔을 잡음', '공의와 자비'],
+        suggestedTopics: ['두려움과 불안', '화해와 기회', '끝까지 신실함', '하나님의 반전'],
+        actionChips: [
+          '불안하거나 두려운 일이 생길 때 사람의 잔치가 아니라 기도의 제단으로 먼저 나아가기',
+          '과거에 실수한 나 자신이나 타인에게 다시 잘해 볼 수 있는 여지를 허락하기',
+          '하루 끝에 작은 응답에도 다윗처럼 감사와 찬송을 올리기'
+        ],
+        commentary: '화려하게 시작했던 아도니야의 잔치는 기혼에서 들려온 양각 소리와 백성의 환호 앞에 단숨에 멈춥니다(41, 49절). 요나단의 보고 속에는 평생을 지켜 오신 하나님께 찬송을 올리는 다윗의 믿음이 담겨 있습니다(48절). 인간적 계략이 무너진 자리에서 두려움에 휩싸인 아도니야가 제단 뿔을 붙잡았을 때(50절), 솔로몬은 즉각 복수하는 대신 "선한 사람이 될찐대"라는 조건으로 집으로 돌아갈 은혜의 기회를 줍니다(52-53절). 참된 승리는 보복이 아니라 하나님을 경외하는 질서 속에서 드러나는 공의와 자비입니다.',
+        questions: [
+          '겉으로는 화려하지만 하나님께서 함께하시지 않아 결국 멈추게 되는 내 안의 "아도니야의 잔치"는 무엇입니까?',
+          '위기와 두려움의 순간에 내가 마지막으로 붙잡아야 할 은혜의 "제단 뿔"은 어디입니까?',
+          '솔로몬의 처신(52-53절)처럼, 갈등 속에서도 공의와 자비의 균형을 지켜야 할 관계가 있습니까?'
+        ],
+        verses: [
+          { n: 41, t: '아도니야와 저와 함께한 손들이 먹기를 마칠 때에 다 들은지라 요압이 양각 소리를 듣고 가로되 성중에서 소리가 어찌하여 요란하뇨' },
+          { n: 42, t: '말할 때에 제사장 아비아달의 아들 요나단이 오는지라 아도니야가 가로되 들어오라 너는 용사라 아름다운 소식을 가져 오는도다' },
+          { n: 43, t: '요나단이 아도니야에게 대답하여 가로되 과연 우리 주 다윗왕이 솔로몬으로 왕을 삼으셨나이다' },
+          { n: 44, t: '왕께서 제사장 사독과 선지자 나단과 여호야다의 아들 브나야와 그렛 사람과 블렛 사람을 솔로몬과 함께 보내셨는데 저희 무리가 왕의 노새에 솔로몬을 태워다가' },
+          { n: 45, t: '제사장 사독과 선지자 나단이 기혼에서 기름을 부어 왕을 삼고 무리가 그곳에서 올라오며 즐거워하므로 성중이 진동하였나니 당신들에게 들린 소리가 이것이라' },
+          { n: 46, t: '솔로몬이 나라 위에 앉았고' },
+          { n: 47, t: '또 왕의 신복들이 와서 우리 주 다윗왕에게 축복하여 이르기를 왕의 하나님이 솔로몬의 이름을 왕의 이름보다 아름답게 하시고 그 위를 왕의 위보다 크게 하시기를 원하나이다 하매 왕이 침상에서 몸을 굽히고' },
+          { n: 48, t: '이르시기를 이스라엘의 하나님 여호와를 찬송하리로다 여호와께서 오늘날 내 위에 앉을 자를 주사 나로 목도하게 하셨도다 하셨나이다 하니' },
+          { n: 49, t: '아도니야와 함께한 손들이 다 놀라 일어나 각기 갈 길로 간지라' },
+          { n: 50, t: '아도니야도 솔로몬을 두려워하여 일어나 가서 제단 뿔을 잡으니' },
+          { n: 51, t: '혹이 솔로몬에게 고하여 가로되 아도니야가 솔로몬왕을 두려워하여 지금 제단 뿔을 잡고 말하기를 솔로몬왕이 오늘날 칼로 자기 종을 죽이지 않겠다고 내게 맹세하기를 원한다 하나이다' },
+          { n: 52, t: '솔로몬이 가로되 저가 만일 선한 사람이 될찐대 그 머리카락 하나라도 땅에 떨어지지 아니하려니와 저의 가운데 악한 것이 보이면 죽으리라 하고' },
+          { n: 53, t: '사람을 보내어 저를 제단에서 이끌어 내리니 저가 와서 솔로몬왕께 절하매 솔로몬이 이르기를 네 집으로 가라 하였더라' }
+        ]
+      },
+      '2027-01-16': {
+        date: '2027-01-16',
+        dayLabel: '토',
+        sourceLabel: '일정 확인됨 · 전문 업데이트 예정',
+        title: '평안의 때에 겸손히 협력하여 성전을 준비하다',
+        ref: '열왕기상 5:1-6',
+        summary: '솔로몬이 하나님께서 주신 태평의 때를 안일함으로 흘려보내지 않고, 두로 왕 히람의 재능과 협력을 겸손히 요청하며 성전 건축을 시작하는 장면입니다.',
+        keyThemes: ['주님이 주신 평안', '겸손한 협력', '다음 세대의 사명', '재능의 존중'],
+        suggestedTopics: ['동역과 협력', '겸손한 부탁', '감사한 평안', '맡겨진 사명'],
+        actionChips: [
+          '혼자 애쓰던 일에 주변의 도움을 솔직하고 겸손하게 요청하기',
+          '함께 일하는 사람의 수고와 전문성을 구체적으로 칭찬하기',
+          '평범하게 흘러가는 평안한 하루를 하나님의 선물로 감사하기'
+        ],
+        commentary: '솔로몬은 사방의 태평을 자신의 능력 덕분이라 여기지 않고 여호와께서 주신 은혜로 고백합니다. 또한 강대국의 왕으로서 자존심을 내세우지 않고, 두로 왕 히람의 뛰어난 기술과 벌목 재능을 정중하게 인정하며 정당한 대가를 약속합니다. 하나님의 일은 독주가 아니라 서로의 은사를 존중하는 겸손한 협력으로 세워집니다.',
+        questions: [
+          '나에게 주어진 평안의 시간을 안주하는 데 쓰고 있습니까, 아니면 하나님의 뜻을 준비하는 데 쓰고 있습니까?',
+          '혼자 다 해결하려는 고집을 내려놓고, 겸손히 도움을 구해야 할 동역자는 누구입니까?',
+          '내 곁에 있는 사람의 강점과 수고를 솔직하게 인정하고 축복해 줄 부분은 무엇입니까?'
+        ],
+        verses: [],
+        versesNotice: '2027년 1월 16일 본문(열왕기상 5:1-6) 일정은 확인되었으며, 개역한글 전문은 추후 업데이트될 예정입니다. 성경 앱이나 성경책에서 열왕기상 5:1-6을 함께 펼쳐 읽어 주세요.'
+      },
+      '2027-01-19': {
+        date: '2027-01-19',
+        dayLabel: '화',
+        sourceLabel: '일정 확인됨 · 전문 업데이트 예정',
+        title: '보이는 화려함보다 순종 안에 거하시는 하나님',
+        ref: '열왕기상 6:11-22',
+        summary: '성전 건축이 진행되는 중에 하나님께서 솔로몬에게 건물의 웅장함보다 율례와 계명에 대한 순종을 먼저 요구하시며 함께 거하실 것을 약속하시는 말씀입니다.',
+        keyThemes: ['순종이 우선', '하나님의 임재', '안과 밖의 성결', '정성스러운 헌신'],
+        suggestedTopics: ['형식과 진심', '순종의 실천', '내면 돌보기', '일터의 거룩함'],
+        actionChips: [
+          '겉으로 보이는 성과보다 오늘 내 마음의 동기 한 가지 점검하기',
+          '미루어 두었던 작은 말씀 순종 한 가지를 즉시 실행하기',
+          '보이지 않는 곳에서 가족·동료를 위한 작은 수고 실천하기'
+        ],
+        commentary: '성전 공사가 한창이던 때 하나님은 설계나 비용보다 먼저 "네가 내 법도를 따르고 계명을 지키면 내가 네 가운데 거하리라"고 말씀하십니다. 성전의 본질은 금박으로 입힌 벽이 아니라, 그 안에서 살아가는 백성의 순종과 하나님의 임재입니다. 보이는 부분뿐 아니라 지성소의 깊은 내면까지 온전히 금으로 입힌 정성은 오늘 우리의 보이지 않는 일상의 진실함을 돌아보게 합니다.',
+        questions: [
+          '나는 내 신앙과 삶의 "성전"에서 보이는 외형과 보이지 않는 순종 중 어느 쪽에 더 마음을 쓰고 있습니까?',
+          '하나님께서 내 안에 기꺼이 거하시길 원한다면 오늘 가장 먼저 정결하게 비워야 할 마음은 무엇입니까?',
+          '아무도 보지 않는 자리에서도 정성스럽게 순종하고 싶은 한 가지는 무엇입니까?'
+        ],
+        verses: [],
+        versesNotice: '2027년 1월 19일 본문(열왕기상 6:11-22) 일정은 확인되었으며, 개역한글 전문은 추후 업데이트될 예정입니다. 성경 앱이나 성경책에서 열왕기상 6:11-22를 함께 펼쳐 읽어 주세요.'
+      },
+      '2027-01-29': {
+        date: '2027-01-29',
+        dayLabel: '금',
+        sourceLabel: '일정 확인됨 · 전문 업데이트 예정',
+        title: '고난과 전쟁의 자리에서도 하늘을 향해 부르짖다',
+        ref: '열왕기상 8:44-53',
+        summary: '솔로몬의 성전 봉헌 기도 후반부로, 백성이 전쟁이나 포로 된 자리에서도 주께서 택하신 성전을 향해 기도할 때 들으시고 죄를 용서하시며 긍휼을 베푸시기를 간구하는 본문입니다.',
+        keyThemes: ['회개와 간구', '들으시는 하나님', '포로 중의 소망', '선택받은 기업'],
+        suggestedTopics: ['회복의 기도', '막막한 상황', '용서의 은혜', '다시 일어서기'],
+        actionChips: [
+          '해결되지 않아 막막한 문제 하나를 정직하게 주님께 올려 드리기',
+          '공동체나 주변에서 어려움을 겪는 이들을 위해 1분 중보 기도하기',
+          '실수했더라도 다시 주님께 방향을 돌리면 들으신다는 믿음 선포하기'
+        ],
+        commentary: '솔로몬은 완벽한 성도가 아니라 넘어지고 포로가 될 수도 있는 연약한 인간을 내다보며 기도합니다. 중요한 것은 죄를 전혀 짓지 않는 것이 아니라, 멀리 흩어진 자리에서도 마음을 다해 돌이키며 하늘을 향해 부르짖는 태도입니다. 하나님은 우리를 애굽에서 건져 내신 기업으로 여기시며, 눈물로 돌아서는 기도에 늘 귀를 기울이시는 분입니다.',
+        questions: [
+          '마치 먼 곳에 사로잡힌 듯 답답하고 막막하게 느껴지는 나의 기도 제목은 무엇입니까?',
+          '내가 다시 마음을 다하고 뜻을 다해 하나님께로 방향을 돌려야 할 영역은 어디입니까?',
+          '오늘 나의 연약함에도 불구하고 귀를 기울이시는 하나님의 긍휼을 믿으며 드릴 기도는 무엇입니까?'
+        ],
+        verses: [],
+        versesNotice: '2027년 1월 29일 본문(열왕기상 8:44-53) 일정은 확인되었으며, 개역한글 전문은 추후 업데이트될 예정입니다. 성경 앱이나 성경책에서 열왕기상 8:44-53을 함께 펼쳐 읽어 주세요.'
+      }
+    };
+
+    // Confirmed dates list for schedule view
+    const CONFIRMED_DATES = Object.keys(PASSAGES).sort();
+
+    // =========================================================================
+    // 3. State Management
+    // =========================================================================
+    const state = {
+      activeTab: 'today', // 'today' | 'calendar' | 'prayers' | 'history'
+      selectedDate: TODAY_DATE,
+      currentStep: 0, // 0..4 or 5 (complete)
+      editingRecordId: null,
+      fontSize: 16, // 14, 16, 18, 20
+      calendarSubTab: 'record', // 'record' | 'schedule'
+      calendarMonth: '2026-12', // '2026-12' | '2027-01'
+      speaking: false,
+      draft: {
+        selectedVerses: [],
+        meditation: '',
+        application: '',
+        thanks: '',
+        repentance: '',
+        prayer: ''
+      },
+      // AI 창작 UI state per field
+      aiCreatorOpen: {}, // field -> boolean
+      aiCreatorKeywords: {}, // field -> string
+      aiCreatorTone: {}, // field -> toneId
+      aiCreatorSeed: {}, // field -> number
+      aiCreatorPreview: {}, // field -> string
+      // AI로 다듬기 preview per field
+      polishPreview: {}, // field -> { original, polished }
+      // Batch create modal state
+      batchTone: 'warm',
+      batchSeed: 0,
+      batchPreviewData: null,
+      // Data collections
+      records: [],
+      prayers: [],
+      // Prayer creator state
+      prayerCreatorOpen: false,
+      prayerPolishPreview: null,
+      // Voice recognition
+      activeVoiceField: null,
+      activeVoiceBtnId: null,
+      recognition: null
+    };
+
+    function safeLoad(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSave(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        // Ignore storage quota or sandbox errors
+      }
+    }
+
+    function initApp() {
+      state.records = safeLoad(STORE_KEYS.RECORDS, []);
+      state.prayers = safeLoad(STORE_KEYS.PRAYERS, []);
+      const prefs = safeLoad(STORE_KEYS.PREFS, {});
+      if (prefs.fontSize) state.fontSize = prefs.fontSize;
+
+      const savedDraft = safeLoad(STORE_KEYS.DRAFT, null);
+      if (savedDraft && savedDraft.selectedDate && PASSAGES[savedDraft.selectedDate]) {
+        state.selectedDate = savedDraft.selectedDate;
+        state.draft = Object.assign(state.draft, savedDraft.draft || {});
+      }
+
+      // Wire top header batch create button
+      document.getElementById('btnOpenQuickCreate').addEventListener('click', openBatchModal);
+
+      // Wire bottom navigation
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      renderAll();
+    }
+
+    function persistDraft() {
+      safeSave(STORE_KEYS.DRAFT, {
+        selectedDate: state.selectedDate,
+        draft: state.draft
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window.__qtToastTimer);
+      window.__qtToastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatKoreanDate(isoDate) {
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      return `${y}년 ${m}월 ${d}일 (${days[dt.getDay()]})`;
+    }
+
+    function getCurrentPassage() {
+      return PASSAGES[state.selectedDate] || PASSAGES[TODAY_DATE];
+    }
+
+    // =========================================================================
+    // 4. Dynamic AI 창작 Engine (Passage-Tailored, Keyword-Driven, Multi-Tone)
+    // =========================================================================
+    function parseKeywords(raw) {
+      if (!raw || !raw.trim()) return [];
+      return raw
+        .split(/[,/·\n]+/)
+        .map(s => s.trim())
+        .filter(Boolean)
+        .slice(0, 5);
+    }
+
+    function getSelectedVerseSnippet(passage) {
+      if (!passage.verses || passage.verses.length === 0) {
+        return { ref: passage.ref, text: passage.summary, short: passage.title };
+      }
+      const chosen = state.draft.selectedVerses.length > 0
+        ? passage.verses.filter(v => state.draft.selectedVerses.includes(v.n))
+        : [passage.verses[Math.min(2, passage.verses.length - 1)]];
+      const first = chosen[0] || passage.verses[0];
+      const refNum = chosen.map(v => v.n).join(', ');
+      return {
+        ref: `${passage.ref.split(':')[0]}:${refNum}절`,
+        text: first.t,
+        short: first.t.length > 42 ? first.t.slice(0, 42) + '…' : first.t
+      };
+    }
+
+    function josa(word, pair) {
+      // Korean particle helper (은/는, 이/가, 을/를, 과/와, 으로/로)
+      if (!word) return pair.split('/')[0];
+      const lastChar = word.charCodeAt(word.length - 1);
+      if (lastChar < 0xAC00 || lastChar > 0xD7A3) return pair.split('/')[0];
+      const jong = (lastChar - 0xAC00) % 28;
+      const hasJong = jong !== 0;
+      if (pair === '으로/로') return (jong === 0 || jong === 8) ? '로' : '으로';
+      const [withJ, withoutJ] = pair.split('/');
+      return hasJong ? withJ : withoutJ;
+    }
+
+    function generateCreativeDraft(field, rawKeywords, tone, seed) {
+      const passage = getCurrentPassage();
+      const kws = parseKeywords(rawKeywords);
+      const effectiveKws = kws.length > 0 ? kws : passage.suggestedTopics.slice(0, 3);
+      const k1 = effectiveKws[0] || passage.keyThemes[0];
+      const k2 = effectiveKws[1] || passage.keyThemes[1] || '일상의 흔들림';
+      const k3 = effectiveKws[2] || '';
+      const kwPhrase = effectiveKws.join(', ');
+      const themeMain = passage.keyThemes[0] || '하나님의 뜻';
+      const themeSub = passage.keyThemes[1] || '주님의 인도';
+      const topicTitle = passage.title;
+      const qFocus1 = (passage.questions[0] || '내 마음이 어디를 향하고 있는지')
+        .replace(/\(\d+(?:-\d+)?절\)/g, '')
+        .replace(/"[^"]*"/g, '이 질문의 핵심')
+        .replace(/\?$/, '')
+        .trim();
+      const qFocus2 = (passage.questions[1] || '내가 돌아가야 할 자리')
+        .replace(/\(\d+(?:-\d+)?절\)/g, '')
+        .replace(/"[^"]*"/g, '처음의 믿음')
+        .replace(/\?$/, '')
+        .trim();
+      const angle = seed % 3;
+
+      if (field === 'meditation') {
+        if (tone === 'concise') {
+          const opts = [
+            `오늘 "${topicTitle}"의 메시지 앞에서 ${kwPhrase}의 문제를 정직하게 비추어 봅니다. ${k1}${josa(k1, '과/와')} ${k2} 속에서 흔들릴 때마다 먼저 ${themeMain}의 자리를 붙들어야 함을 깨닫습니다.`,
+            `오늘 말씀은 나의 ${k1}${josa(k1, '을/를')} 돌아보게 합니다. ${k2}에 쫓기기보다 ${themeSub} 안에서 오늘의 마음과 방향을 다시 정렬하고 싶습니다.`,
+            `${kwPhrase}${josa(kwPhrase, '이/가')} 무겁게 느껴지는 날이지만, 내 방식보다 주님의 시선을 먼저 선택하겠다는 다짐이 중심을 잡아 줍니다.`
+          ];
+          return opts[angle];
+        }
+        if (tone === 'prayerful') {
+          const opts = [
+            `주님, 오늘 ${topicTitle}의 메시지를 묵상하며 제 안의 ${k1}${josa(k1, '과/와')} ${k2}${josa(k2, '을/를')} 조용히 올려 드립니다. 그동안 제 마음의 소리에만 귀 기울였던 연약함을 보았습니다. ${k3 ? k3 + '의 자리까지 ' : ''}주님의 ${themeMain}${josa(themeMain, '이/가')} 깊이 스며들어, 흔들리지 않고 주님 안에 머물게 하소서.`,
+            `살아 계신 아버지, 오늘 스스로에게 던져 보는 질문처럼 ${qFocus1}지 제 마음을 비추어 봅니다. ${kwPhrase} 때문에 마음이 좁아지고 분주할 때마다 ${themeSub}의 빛으로 저를 붙잡아 주소서. 제 힘으로만 해결하려 애쓰던 손을 펴고 주님의 인도를 신뢰하겠습니다.`,
+            `은혜로우신 주님, 오늘 제 삶의 ${k1}${josa(k1, '을/를')} 솔직하게 고백합니다. ${k2}의 파도가 높아 보일수록 제 안에 주신 주님의 음성을 더욱 선명히 듣게 하소서. 결국 지나가는 것들에 마음을 빼앗기지 않고 영원히 거하는 주님의 뜻만 붙들기를 소원합니다.`
+          ];
+          return opts[angle];
+        }
+        if (tone === 'warm') {
+          const opts = [
+            `오늘 "${topicTitle}"의 메시지를 천천히 곱씹다 보니 ${kwPhrase} 이야기가 꼭 내 하루 같아서 한참 머물렀다. 조급해진 마음에 따뜻한 쉼표가 되어 주는 시간이 되었다. ${k1} 때문에 마음이 지치고 ${k2}${josa(k2, '이/가')} 버거울수록, 내 안에서 묵묵히 일하시는 ${themeMain}${josa(themeMain, '과/와')} ${themeSub}${josa(themeSub, '을/를')} 믿고 한 걸음 천천히 걸어가도 괜찮겠다는 위로가 찾아온다.`,
+            `오늘의 말씀은 무겁게 다그치기보다 다정하게 방향을 돌려주는 느낌이다. 요즘 내 마음을 차지한 ${kwPhrase}${josa(kwPhrase, '을/를')} 조용히 비추어 보니, 결국 내가 조금만 멈추어 주님 안으로 돌아오길 기다리시는 마음이 느껴졌다. ${k3 ? k3 + ' 가운데서도 ' : ''}완벽하려 애쓰기보다 오늘 주시는 은혜에 기대어 살아보고 싶다.`,
+            `하루의 시작을 묵상으로 여니 어수선했던 ${k1}${josa(k1, '과/와')} ${k2}의 조각들이 차분하게 정리되는 기분이다. 나 혼자 모든 걸 증명하려 하지 않고 주께서 주신 ${themeMain}${josa(themeMain, '을/를')} 신뢰할 때 비로소 숨을 고를 수 있다. 오늘 만나는 이들에게도 이 온유한 여백을 나누어 주고 싶다.`
+          ];
+          return opts[angle];
+        }
+        // plain
+        const opts = [
+          `오늘 "${topicTitle}"의 메시지를 묵상하며 ${kwPhrase}의 문제를 점검하게 되었다. 지금 나의 시선이 어디에 머물러 있는지를 분명하게 돌아보게 된다. ${k1}${josa(k1, '과/와')} ${k2}로 마음이 흔들릴 때일수록 ${themeMain}의 기준을 잃지 말아야 한다. 내 판단보다 말씀의 질서를 우선하는 하루를 살겠다고 다짐한다.`,
+          `오늘 말씀의 핵심은 ${themeMain}${josa(themeMain, '과/와')} ${themeSub}이다. 최근 나의 ${kwPhrase} 상황을 이 메시지에 비추어 보니, 문제를 외부 환경 탓으로만 돌렸던 태도가 보인다. ${k1}에 휘둘리는 반응을 줄이고 ${k3 ? k3 + '의 영역에서도 ' : ''}바른 분별을 선택하는 것이 오늘 필요한 순종이다.`,
+          `${k1}${josa(k1, '과/와')} ${k2}에 대한 나의 태도를 차분히 돌아본다. 당장 해결되지 않는 일에 조급해지기보다, 변하지 않는 진리와 약속 위에 발을 디디고 서 있어야 한다. ${qFocus2 ? '내가 다시 돌아가야 할 자리를 기억하며 ' : ''}오늘 하루 중심이 흔들리지 않도록 주님을 가까이하겠다.`
+        ];
+        return opts[angle];
+      }
+
+      if (field === 'application') {
+        const chipBase = (passage.actionChips && passage.actionChips[angle % passage.actionChips.length]) || '중요한 말과 행동 앞에서 10초 멈추어 마음을 고르기';
+        if (tone === 'concise') {
+          const opts = [
+            `${k1} 상황이 오면 즉각 반응하지 않고 10초 멈추어 ${themeMain}의 기준으로 말하기. 오늘 '${chipBase}' 실천하기.`,
+            `① ${k1}·${k2}로 조급할 때 잠시 숨을 고르며 기도하기 ② ${chipBase}.`,
+            `오늘 ${k1} 앞에서 내 방식 대신 ${themeMain}${josa(themeMain, '을/를')} 선택하고, ${k2}와 관련된 대화에서 부드러운 한 마디를 먼저 건네기.`
+          ];
+          return opts[angle];
+        }
+        if (tone === 'prayerful') {
+          const opts = [
+            `주님, 오늘 ${kwPhrase}의 자리를 살아갈 때 '${chipBase}'를 작지만 진실한 순종으로 드리기 원합니다. ${k1}${josa(k1, '이/가')} 밀려오는 순간에도 ${themeMain}${josa(themeMain, '을/를')} 선택할 수 있도록 지혜와 절제를 주소서.`,
+            `아버지, 오늘의 깨달음이 머리에만 머물지 않게 하소서. ${k2}와 마주할 때 먼저 판단하지 않고 5초 기도한 뒤 온유하게 대답하겠습니다. ${k3 ? k3 + '의 시간에도 ' : ''}주 안에 거하는 발걸음을 붙들어 주소서.`,
+            `성령님, 오늘 제 일정 가운데 ${k1} 때문에 마음이 급해질 때마다 잠시 멈추어 '${chipBase}'를 실천하게 하소서. 작은 순종 하나를 통해 제 삶에 ${themeSub}의 열매가 맺히길 간절히 소망합니다.`
+          ];
+          return opts[angle];
+        }
+        if (tone === 'warm') {
+          const opts = [
+            `오늘 ${kwPhrase} 때문에 마음이 분주해지면 잠깐 숨을 고르며 오늘 마음에 남은 메시지를 조용히 되뇌어야겠다. 거창한 결심 대신 '${chipBase}'부터 다정하게 실천해 보고, ${k2} 앞에서는 나 자신과 상대에게 조금 더 넉넉한 여백을 선물하고 싶다.`,
+            `오늘 내 자리에서 ${k1}${josa(k1, '을/를')} 대하는 온도를 조금 낮추어 보려 한다. 먼저 '${chipBase}'를 오늘의 첫 번째 약속으로 삼고, ${k3 ? k3 + ' 가운데서도 ' : ''}불안한 마음을 억누르기보다 주님의 평안 안에 잠시 기대어 쉬어 가겠다.`,
+            `적용 질문을 마음에 품고 오늘 하루 ${k1}${josa(k1, '과/와')} ${k2} 속에서 말투를 한 톤 더 부드럽게 다듬어 보겠다. 저녁에는 '${chipBase}'를 지켰는지 돌아보며 작게나마 나를 격려해 주고 싶다.`
+          ];
+          return opts[angle];
+        }
+        // plain
+        const opts = [
+          `첫째, ${k1} 상황이 생기면 곧바로 판단하거나 말하지 않고 10초 멈추어 마음을 정리한다. 둘째, 오늘 안에 '${chipBase}'를 실제로 실행한다. ${k2}의 문제도 내 힘으로 다 해결하려 하지 않고 가능한 범위에서 차분히 풀어 가겠다.`,
+          `오늘의 적용 질문에 비추어 실천을 정한다. ${kwPhrase} 때문에 흔들릴 때마다 ${themeMain}의 기준을 먼저 확인하고, 구체적 행동으로 '${chipBase}'를 하루 중 가장 바쁜 시간 전에 먼저 마치겠다.`,
+          `오늘 ${k1}${josa(k1, '과/와')} ${k2}를 다루는 태도를 바꾸는 날로 삼는다. 불편한 감정이나 급한 결론이 올라올 때 메모 한 줄로 정리해 분별하고, '${chipBase}'를 실천한 뒤 저녁에 결과를 짧게 점검하겠다.`
+        ];
+        return opts[angle];
+      }
+
+      if (field === 'thanks') {
+        if (tone === 'concise') {
+          const opts = [
+            `1) ${kwPhrase} 속에서도 묵상으로 다시 중심을 잡게 하심에 감사 2) 오늘도 숨 쉬며 하루를 열 수 있는 은혜에 감사.`,
+            `흔들리는 ${k1}${josa(k1, '과/와')} ${k2} 가운데서도 변하지 않는 ${themeMain}의 약속에 감사합니다.`,
+            `오늘 "${topicTitle}"의 깨달음으로 하루를 시작하게 하시고, ${k1}의 자리에서도 나를 놓지 않으시는 주님께 감사합니다.`
+          ];
+          return opts[angle];
+        }
+        if (tone === 'prayerful') {
+          const opts = [
+            `주님, ${kwPhrase} 때문에 분주하고 지칠 수 있는 하루에도 묵상의 자리로 제 마음을 붙들어 주시니 감사합니다. 완벽하지 않은 저를 ${themeMain}${josa(themeMain, '과/와')} ${themeSub}으로 감싸 안아 주시는 은혜에 깊이 감사드립니다.`,
+            `하나님 아버지, ${k1}${josa(k1, '과/와')} ${k2}가 늘 제 뜻대로 풀리지는 않지만 그 속에서도 분별의 눈을 열어 주시니 감사합니다. 오늘 만나는 소소한 평안과 곁에 둔 이들을 선물로 주심을 찬양합니다.`,
+            `은혜의 주님, 오늘도 제 마음에 먼저 찾아와 위로해 주셔서 감사합니다. ${k3 ? k3 + '의 시간까지 ' : ''}결국 선한 길로 인도하실 주님을 신뢰하며 감사함으로 하루를 열어 갑니다.`
+          ];
+          return opts[angle];
+        }
+        if (tone === 'warm') {
+          const opts = [
+            `${kwPhrase} 때문에 마음이 조금 무거웠지만, 오늘 묵상을 통해 따뜻하게 다시 일어설 힘을 얻어 감사하다. 완벽하진 않아도 오늘을 살아갈 호흡과, 지친 마음을 기대어 놓을 수 있는 주님의 품이 있어 정말 다행이고 고맙다.`,
+            `${k1}의 틈새에서도 조용히 나를 응원하는 마음이 곁에 있어 감사하다. ${k2}로 인해 놓칠 뻔했던 작은 친절과 평안한 순간들을 오늘 하루 하나씩 발견하며 기쁘게 간직하고 싶다.`,
+            `내 뜻보다 더 선하고 넓은 ${themeMain}의 길로 나를 인도하시는 주님께 감사하다. ${k3 ? k3 + ' 가운데서도 ' : ''}결국 혼자 걷지 않게 하시고 다시 묵상의 자리로 불러 주신 것이 오늘 가장 큰 감사 제목이다.`
+          ];
+          return opts[angle];
+        }
+        // plain
+        const opts = [
+          `오늘 묵상을 통해 ${kwPhrase}의 상황을 바르게 바라볼 기준을 주신 것에 감사한다. 혼란스러운 때에도 변하지 않는 ${themeMain}의 약속을 허락하시고, 다시 기도하며 시작할 수 있는 하루를 주심에 감사한다.`,
+          `${k1}${josa(k1, '과/와')} ${k2}가 있음에도 무너지지 않고 조용히 앉아 돌아볼 수 있어 감사하다. 오늘의 교훈을 통해 나의 시선을 바로잡게 하신 은혜와 일상의 소소한 평안을 기억한다.`,
+          `오늘의 깨달음으로 하루의 우선순위를 정리하게 하심에 감사한다. 내 연약함보다 주님의 신실하심이 더 크다는 사실을 오늘도 신뢰한다.`
+        ];
+        return opts[angle];
+      }
+
+      if (field === 'repentance') {
+        if (tone === 'concise') {
+          const opts = [
+            `${k1}${josa(k1, '과/와')} ${k2} 앞에서 진리보다 내 조급한 판단을 앞세우고 ${themeMain}${josa(themeMain, '을/를')} 소홀히 한 점을 회개합니다.`,
+            `불안할수록 주님을 의지하지 못하고 ${k1}에 쉽게 휘둘렸던 태도를 솔직히 내려놓습니다.`,
+            `눈에 보이는 ${k2}와 즉각적인 결과에만 마음을 빼앗겨 주 안에 머무는 시간을 미룬 것을 회개합니다.`
+          ];
+          return opts[angle];
+        }
+        if (tone === 'prayerful') {
+          const opts = [
+            `주님, 오늘 마음 깊이 정직하게 고백합니다. ${kwPhrase}의 상황이 찾아왔을 때 먼저 주님께 묻기보다 제 경험과 조급함으로 반응했습니다. 흔들리고 타협했던 제 마음을 용서하시고, 다시 정결한 ${themeMain}의 자리로 돌이키게 하소서.`,
+            `긍휼히 여기시는 아버지, ${k1} 때문에 마음이 날카로워져 가까운 이들에게 온유하지 못했던 순간을 회개합니다. ${k2}를 핑계로 기도와 묵상의 자리를 뒤로 미루었던 불성실을 깨끗이 씻어 주소서.`,
+            `하나님, 마음의 중심을 지키지 못하고 주변의 불안한 소리에 쉽게 흔들렸습니다. ${k3 ? k3 + '의 영역에서 ' : ''}제 고집을 내려놓사오니, 겸손히 진리를 따르는 사람으로 저를 새롭게 빚어 주소서.`
+          ];
+          return opts[angle];
+        }
+        if (tone === 'warm') {
+          const opts = [
+            `솔직히 돌아보면 ${kwPhrase} 때문에 마음이 급해질 때, 주님께 기대기보다 내 힘으로 어떻게든 버텨 보려다 지쳐 버린 적이 많았다. 그 조급함과 작은 불신앙을 부드럽게 내려놓는다. 잘못된 방향을 고집하지 않고 지금이라도 주님 품으로 다시 돌아올 수 있어 다행이다.`,
+            `${k1}의 무게를 핑계로 ${k2}에 예민하게 반응하며 주변 사람들의 마음을 살피지 못했던 것을 반성한다. 이제는 방어적인 태도 대신 솔직하게 미안함과 연약함을 인정하며 한 걸음씩 새로워지고 싶다.`,
+            `스스로를 비추어 보니 내 안에 숨겨 둔 비교와 걱정들이 조용히 드러난다. 완벽하지 못해 자책하기보다 그 마음 그대로 주님 앞에 내어놓고 용서와 회복을 구하며 다시 시작하고 싶다.`
+          ];
+          return opts[angle];
+        }
+        // plain
+        const opts = [
+          `오늘 나의 ${kwPhrase} 태도를 솔직히 회개한다. 어려운 일이 생기면 바르게 분별하기보다 즉흥적인 감정과 불안으로 판단했다. ${themeMain}${josa(themeMain, '을/를')} 알고 있으면서도 삶에서 미루었던 게으름을 인정하고 돌이키려 한다.`,
+          `${k1}${josa(k1, '과/와')} ${k2}를 다루면서 하나님보다 사람의 시선과 당장의 결과를 더 의식했던 점을 회개한다. 그동안 합리화했던 변명을 내려놓고 정직하게 순종의 자리로 돌아간다.`,
+          `분주하다는 이유로 묵상과 기도의 우선순위를 잃어버렸던 지난 시간을 반성한다. ${k3 ? k3 + '의 문제에서도 ' : ''}내 뜻만 관철하려 했던 고집을 꺾고 주님의 기준을 따르기를 결단한다.`
+        ];
+        return opts[angle];
+      }
+
+      // field === 'prayer'
+      if (tone === 'concise') {
+        const opts = [
+          `주님, ${kwPhrase}의 자리에서도 ${themeMain}${josa(themeMain, '을/를')} 붙들게 하소서. 조급함을 내려놓고 오늘 하루 주 안에 평안히 거하며 순종하게 하소서. 예수님의 이름으로 기도합니다. 아멘.`,
+          `아버지, ${k1}${josa(k1, '과/와')} ${k2} 속에서 진리를 분별하는 지혜를 주소서. 오늘의 모든 발걸음을 지켜 주시길 간구합니다. 예수님의 이름으로 기도합니다. 아멘.`,
+          `은혜의 주님, 오늘 내 힘보다 주님의 ${themeSub}${josa(themeSub, '을/를')} 신뢰하며 작게라도 뜻대로 행하는 하루가 되게 하소서. 예수님의 이름으로 기도합니다. 아멘.`
+        ];
+        return opts[angle];
+      }
+      if (tone === 'warm') {
+        const opts = [
+          `다정하신 주님, 오늘 "${topicTitle}"의 깨달음으로 제 하루를 부드럽게 감싸 주셔서 감사합니다. ${kwPhrase} 때문에 마음이 자주 흔들리고 지치지만, 변치 않는 주님의 품에 가만히 기대어 봅니다. 조급한 제 마음을 천천히 어루만져 주시고, 오늘 만나는 가족과 이웃에게도 따뜻한 말과 넉넉한 미소를 건넬 수 있게 함께 걸어 주세요. 예수님의 이름으로 기도합니다. 아멘.`,
+          `사랑의 아버지, ${k1}${josa(k1, '과/와')} ${k2}가 마음처럼 풀리지 않을 때도 저보다 저를 더 잘 아시는 주님이 곁에 계심을 믿습니다. 지나가는 것들에 마음을 다 쓰지 않고 영원히 남는 사랑과 진리를 선택하게 도와주세요. 오늘 제가 내딛는 작은 순종 위에도 주님의 평안과 기쁨을 채워 주세요. 예수님의 이름으로 기도합니다. 아멘.`,
+          `늘 신실하신 주님, 어제보다 조금 덜 조급하고 조금 더 정직한 오늘을 살고 싶습니다. ${kwPhrase}의 한복판에서도 ${themeMain}${josa(themeMain, '과/와')} ${themeSub}${josa(themeSub, '을/를')} 잃지 않도록 제 생각과 마음을 포근하게 지켜 주세요. 하루를 마칠 때 주님 안에 머물렀던 흔적이 잔잔히 남아 있기를 소망합니다. 예수님의 이름으로 기도합니다. 아멘.`
+        ];
+        return opts[angle];
+      }
+      if (tone === 'plain') {
+        const opts = [
+          `하나님 아버지, 오늘 제 삶의 중심을 점검하게 하심에 감사합니다. ${kwPhrase}의 현실 속에서 내 판단과 감정에 휩쓸리지 않도록 ${themeMain}의 지혜를 주옵소서. 특별히 ${k1} 앞에서는 멈추어 분별하고, ${k2}의 관계에서는 온유하고 정직하게 반응하게 하옵소서. 오늘도 주 안에 굳게 서는 하루가 되기를 원합니다. 예수님의 이름으로 기도합니다. 아멘.`,
+          `주님, 깨달은 바를 머리로만 알지 않고 삶으로 살아내는 오늘이 되길 구합니다. ${k1}${josa(k1, '과/와')} ${k2}로 인해 마음이 복잡할 때마다 주님의 선하신 뜻으로 방향을 바로잡게 하옵소서. ${k3 ? k3 + '의 자리까지 ' : ''}온전히 맡기며 흔들림 없는 믿음과 성실한 실천으로 살아가게 하옵소서. 예수님의 이름으로 기도합니다. 아멘.`,
+          `진리의 하나님, 오늘 나에게 주신 마음을 붙들고 하루를 시작합니다. 세상의 소란한 목소리보다 주님의 음성을 먼저 듣고, 맡겨진 자리에서 책임을 다하며 정직하게 행하도록 힘과 절제를 주옵소서. 감사와 회개의 마음을 받아 주시고 오늘도 은혜 안에서 인도하여 주옵소서. 예수님의 이름으로 기도합니다. 아멘.`
+        ];
+        return opts[angle];
+      }
+      // prayerful
+      const opts = [
+        `거룩하시고 신실하신 하나님 아버지, 오늘 "${topicTitle}"의 은혜 앞에 간절한 마음으로 무릎을 꿇습니다. 제 안의 ${kwPhrase}${josa(kwPhrase, '이/가')} 때로 너무 무겁게 느껴져 흔들릴 때가 많사오나, 끝까지 지켜 주시는 주님의 약속을 두 손으로 꼭 붙듭니다. 주님, 어두운 곳에 빛을 비추시고 혼란한 마음에 성령의 ${themeMain}${josa(themeMain, '을/를')} 부어 주셔서 어떤 순간에도 주님께로부터 멀어지지 않게 하옵소서. ${k1}${josa(k1, '과/와')} ${k2}의 자리마다 주님의 선하신 손길이 임하여 회복과 평안을 이루실 줄 믿습니다. 살아 계신 예수 그리스도의 이름으로 간절히 기도합니다. 아멘.`,
+        `내 삶의 주인이 되시는 주님, 오늘도 주님을 떠나서는 단 한 걸음도 바르게 걸을 수 없음을 고백합니다. ${k1}의 불안과 ${k2}의 압박이 밀려오는 자리에서 제 연약함을 숨기지 않고 정직하게 내어놓습니다. 처음에 주신 은혜와 믿음을 제 심령 깊은 곳에 새겨 주셔서, 거짓과 흔들림 속에서도 끝까지 주 안에 거하게 하옵소서. 제 입술과 선택이 주님의 ${themeSub}${josa(themeSub, '을/를')} 드러내는 통로가 되게 하옵소서. 구원자 예수님의 이름으로 기도합니다. 아멘.`,
+        `자비로우신 주님, 감당하기 벅찬 ${kwPhrase}의 문제들을 들고 주님의 보좌 앞에 나아옵니다. 인간의 헛된 방법이나 조급한 결정을 멈추게 하시고, 오직 주님께서 행하실 일을 잠잠히 바라며 순종하게 하옵소서. 제 안의 두려움은 물러가고 온전한 평안과 담대함이 채워지게 하시며, 사랑해야 할 사람들을 주님의 마음으로 품게 하옵소서. 오늘도 우리와 영원히 함께하시는 예수 그리스도의 이름으로 기도합니다. 아멘.`
+      ];
+      return opts[angle];
+    }
+
+    // =========================================================================
+    // 5. AI로 다듬기 Engine (Preserves Meaning & Tone, Improves Spacing/Flow)
+    // =========================================================================
+    function polishKoreanText(raw, field) {
+      let text = String(raw || '').trim();
+      if (!text) return '';
+
+      // Normalize whitespace and line breaks
+      text = text.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n');
+
+      // Gentle Korean spacing & spelling fixes (safe, meaning-preserving)
+      const fixes = [
+        [/할수\s?있/g, '할 수 있'],
+        [/할수\s?없/g, '할 수 없'],
+        [/수있/g, '수 있'],
+        [/수없/g, '수 없'],
+        [/할것/g, '할 것'],
+        [/인것/g, '인 것'],
+        [/될수/g, '될 수'],
+        [/않으면\s?안/g, '않으면 안'],
+        [/되게\s?하소서/g, '되게 하소서'],
+        [/기도합니다\./g, '기도합니다.'],
+        [/어떻해/g, '어떻게'],
+        [/웬지/g, '왠지'],
+        [/금새/g, '금세'],
+        [/오랫만에/g, '오랜만에'],
+        [/안되/g, '안 되'],
+        [/못하/g, '못 하'],
+        [/너무\s+너무/g, '정말'],
+        [/그냥\s+그냥/g, '그저'],
+        [/감사합니다\s*감사합니다/g, '진심으로 감사합니다'],
+        [/\.\.+/g, '.'],
+        [/\s+([,.!?])/g, '$1'],
+        [/([,.!?])([^\s\d"'”’)\n])/g, '$1 $2']
+      ];
+      fixes.forEach(([re, rep]) => { text = text.replace(re, rep); });
+
+      // Split into sentences to polish endings smoothly without altering core meaning
+      const endsWithPunct = /[.!?…다요죠서함음]$/.test(text);
+      if (!endsWithPunct) {
+        if (field === 'prayer') text += ' 아멘.';
+        else text += '.';
+      }
+
+      // If prayer lacks closing marker, only gently append if user wrote a prayer sentence
+      if (field === 'prayer' && text.length > 18 && !/아멘/.test(text) && /(하소서|주세요|옵소서|기도합니다|바랍니다)/.test(text)) {
+        text = text.replace(/\.$/, '. 예수님의 이름으로 기도합니다. 아멘.');
+      }
+
+      return text.trim();
+    }
+
+    // =========================================================================
+    // 6. Voice Input (Korean Web Speech API + Pulsing Indicator + Notices)
+    // =========================================================================
+    function toggleVoiceInput(targetId, btnId, isDomInput = false) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const noticeBanner = document.getElementById('voiceNoticeBanner');
+      const noticeText = document.getElementById('voiceNoticeText');
+
+      if (!SpeechRecognition) {
+        noticeText.textContent = '이 브라우저에서는 음성 인식(말로 입력)을 지원하지 않습니다. Chrome, Safari 또는 Edge 최신 버전에서 이용해 주세요.';
+        noticeBanner.classList.remove('hidden');
+        showToast('음성 인식이 지원되지 않는 환경입니다.');
+        return;
+      }
+
+      // Stop if already listening on same field
+      if (state.recognition && state.activeVoiceBtnId === btnId) {
+        try { state.recognition.stop(); } catch (e) {}
+        return;
+      }
+
+      // Stop any previous session
+      if (state.recognition) {
+        try { state.recognition.abort(); } catch (e) {}
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'ko-KR';
+      recognition.continuous = true;
+      recognition.interimResults = false;
+
+      state.recognition = recognition;
+      state.activeVoiceField = targetId;
+      state.activeVoiceBtnId = btnId;
+      noticeBanner.classList.add('hidden');
+
+      const btn = document.getElementById(btnId);
+      if (btn) btn.classList.add('mic-listening');
+      showToast('듣고 있습니다… 말씀해 주세요');
+
+      recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            transcript += event.results[i][0].transcript;
+          }
+        }
+        if (!transcript.trim()) return;
+
+        if (isDomInput) {
+          const input = document.getElementById(targetId);
+          if (input) {
+            input.value = input.value ? `${input.value.trim()} ${transcript.trim()}` : transcript.trim();
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        } else if (targetId.startsWith('creator:')) {
+          const f = targetId.split(':')[1];
+          const prev = state.aiCreatorKeywords[f] || '';
+          state.aiCreatorKeywords[f] = prev ? `${prev}, ${transcript.trim()}` : transcript.trim();
+          const el = document.getElementById(`creator-kw-${f}`);
+          if (el) el.value = state.aiCreatorKeywords[f];
+        } else {
+          const prev = state.draft[targetId] || '';
+          state.draft[targetId] = prev ? `${prev.trim()} ${transcript.trim()}` : transcript.trim();
+          persistDraft();
+          const el = document.getElementById(`field-${targetId}`);
+          if (el) el.value = state.draft[targetId];
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          noticeText.textContent = '마이크 권한이 거부되었습니다. 브라우저 주소창 왼쪽의 사이트 설정에서 마이크 접근을 허용한 뒤 다시 눌러 주세요.';
+          noticeBanner.classList.remove('hidden');
+          showToast('마이크 권한을 허용해 주세요.');
+        } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
+          noticeText.textContent = `음성 입력 중 문제가 발생했습니다(${event.error}). 다시 시도해 주세요.`;
+          noticeBanner.classList.remove('hidden');
+        }
+      };
+
+      recognition.onend = () => {
+        if (btn) btn.classList.remove('mic-listening');
+        if (state.activeVoiceBtnId === btnId) {
+          state.activeVoiceBtnId = null;
+          state.activeVoiceField = null;
+          state.recognition = null;
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        if (btn) btn.classList.remove('mic-listening');
+        noticeText.textContent = '마이크를 시작할 수 없습니다. 권한 설정을 확인해 주세요.';
+        noticeBanner.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 7. Read Aloud (TTS via Web Speech API)
+    // =========================================================================
+    function toggleReadAloud() {
+      if (!('speechSynthesis' in window)) {
+        showToast('이 브라우저에서는 낭독 기능을 지원하지 않습니다.');
+        return;
+      }
+      if (state.speaking) {
+        window.speechSynthesis.cancel();
+        state.speaking = false;
+        renderTodayView();
+        return;
+      }
+      const p = getCurrentPassage();
+      if (!p.verses || p.verses.length === 0) {
+        showToast('이 날짜의 본문은 요약 해설만 제공됩니다.');
+        return;
+      }
+      const text = `${p.ref}. ${p.title}. ` + p.verses.map(v => `${v.n}절. ${v.t}`).join(' ');
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ko-KR';
+      utter.rate = 0.94;
+      utter.onend = () => { state.speaking = false; renderTodayView(); };
+      utter.onerror = () => { state.speaking = false; renderTodayView(); };
+      window.speechSynthesis.cancel();
+      state.speaking = true;
+      window.speechSynthesis.speak(utter);
+      renderTodayView();
+    }
+
+    // =========================================================================
+    // 8. Rendering Helpers
+    // =========================================================================
+    function renderAll() {
+      const p = getCurrentPassage();
+      document.getElementById('headerDateLabel').textContent = `${formatKoreanDate(p.date)} · ${p.isToday ? '오늘의 말씀' : p.sourceLabel}`;
+
+      // Nav active styles
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle('text-[#1E4235]', isActive);
+        btn.classList.toggle('font-bold', isActive);
+        btn.classList.toggle('text-[#7A837D]', !isActive);
+      });
+
+      document.getElementById('viewToday').classList.toggle('hidden', state.activeTab !== 'today');
+      document.getElementById('viewCalendar').classList.toggle('hidden', state.activeTab !== 'calendar');
+      document.getElementById('viewPrayers').classList.toggle('hidden', state.activeTab !== 'prayers');
+      document.getElementById('viewHistory').classList.toggle('hidden', state.activeTab !== 'history');
+
+      if (state.activeTab === 'today') renderTodayView();
+      if (state.activeTab === 'calendar') renderCalendarView();
+      if (state.activeTab === 'prayers') renderPrayersView();
+      if (state.activeTab === 'history') renderHistoryView();
+    }
+
+    function renderStepHeader() {
+      const p = getCurrentPassage();
+      return `
+        <div class="paper-card p-4 mb-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                <span class="soft-badge">${escapeHtml(p.ref)}</span>
+                <span class="${p.isToday ? 'terra-badge' : 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#F1ECE2] text-[#6B6457]'}">${p.isToday ? '오늘 · 12/21' : escapeHtml(p.sourceLabel)}</span>
+                ${state.editingRecordId ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">기존 기록 수정 중</span>' : ''}
+              </div>
+              <h2 class="font-serif-kr text-[19px] sm:text-[21px] font-bold text-[#1E2421] leading-snug">${escapeHtml(p.title)}</h2>
+            </div>
+          </div>
+
+          <!-- Date Quick Strip -->
+          <div class="flex gap-1.5 overflow-x-auto hide-scroll mt-3 pb-1">
+            ${CONFIRMED_DATES.map(d => {
+              const item = PASSAGES[d];
+              const active = d === state.selectedDate;
+              return `
+                <button onclick="selectDate('${d}')" class="shrink-0 px-2.5 py-1 rounded-lg text-[11.5px] font-medium border transition ${active ? 'bg-[#1E4235] text-white border-[#1E4235]' : 'bg-[#FAF8F3] text-[#555E58] border-[#E2DDD3] hover:bg-[#EEF2EE]'}">
+                  ${d.slice(5).replace('-', '/')} (${item.dayLabel})${item.isToday ? ' ★' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- 5 Step Stepper -->
+          <div class="grid grid-cols-5 gap-1.5 mt-3 pt-3 border-t border-[#EFEBE2]">
+            ${QT_STEPS.map(s => {
+              const active = state.currentStep === s.id;
+              const done = state.currentStep > s.id;
+              return `
+                <button onclick="goStep(${s.id})" class="flex flex-col items-center py-1.5 rounded-xl text-[11.5px] transition ${active ? 'bg-[#E4EDE8] text-[#1E4235] font-bold' : done ? 'text-[#2E5C4B] font-medium hover:bg-[#F3F6F3]' : 'text-[#7C857F] hover:bg-[#FAF8F3]'}">
+                  <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] mb-0.5 ${active ? 'bg-[#1E4235] text-white' : done ? 'bg-[#2E5C4B]/20 text-[#1E4235]' : 'bg-[#ECE7DD] text-[#6E7570]'}">${done ? '✓' : s.id + 1}</span>
+                  <span>${s.label}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWritingField(field, options = {}) {
+      const meta = FIELD_META[field];
+      const passage = getCurrentPassage();
+      const val = state.draft[field] || '';
+      const creatorOpen = !!state.aiCreatorOpen[field];
+      const tone = state.aiCreatorTone[field] || 'warm';
+      const kw = state.aiCreatorKeywords[field] || '';
+      const previewText = state.aiCreatorPreview[field] || '';
+      const polishObj = state.polishPreview[field] || null;
+      const rows = options.rows || 5;
+
+      return `
+        <div class="space-y-2.5 ${options.compact ? '' : 'paper-card p-4 sm:p-5'}">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <label for="field-${field}" class="text-[14.5px] font-bold text-[#1E4235] flex items-center gap-1.5">
+              <span>${meta.label}</span>
+              ${options.badge ? `<span class="text-[11px] font-medium text-[#5C6560] bg-[#F2EEE5] px-2 py-0.5 rounded-full">${options.badge}</span>` : ''}
+            </label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="toggleAiCreator('${field}')" class="px-2.5 py-1.5 rounded-lg text-[12px] font-semibold flex items-center gap-1 border transition ${creatorOpen ? 'bg-[#B4653E] text-white border-[#B4653E]' : 'bg-[#F9EFE9] text-[#B4653E] border-[#E7C6B4] hover:bg-[#F3E2D8]'}">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>
+                <span>AI 창작</span>
+              </button>
+              <button type="button" id="mic-btn-${field}" onclick="toggleVoiceInput('${field}', 'mic-btn-${field}')" class="btn-outline px-2.5 py-1.5 text-[12px] flex items-center gap-1">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+                <span>말로 입력</span>
+              </button>
+            </div>
+          </div>
+
+          ${creatorOpen ? `
+            <div class="rounded-2xl border border-[#E7C6B4] bg-[#FCF7F3] p-3.5 space-y-3 fade-in">
+              <div class="flex items-center justify-between">
+                <p class="text-[12.5px] font-bold text-[#9C5330]">키워드·주제로 오늘 말씀 맞춤 초안 창작</p>
+                <button type="button" onclick="toggleAiCreator('${field}')" class="text-[11.5px] text-[#7D665A] hover:text-[#1E2421]">접기</button>
+              </div>
+              <div>
+                <div class="flex gap-1.5">
+                  <input id="creator-kw-${field}" type="text" value="${escapeHtml(kw)}" oninput="state.aiCreatorKeywords['${field}']=this.value" class="qt-input text-[13px]" placeholder="예: 직장 스트레스, 조급함, 가족" />
+                  <button type="button" id="mic-creator-${field}" onclick="toggleVoiceInput('creator:${field}', 'mic-creator-${field}')" class="btn-outline px-2.5 shrink-0" title="키워드 말로 입력">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                  </button>
+                </div>
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                  ${passage.suggestedTopics.map(topic => `
+                    <button type="button" onclick="addTopicKeyword('${field}', '${escapeHtml(topic)}')" class="text-[11px] px-2 py-0.5 rounded-full bg-white border border-[#E4D3C8] text-[#6E5346] hover:bg-[#F3E2D8] transition">+ ${escapeHtml(topic)}</button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11.5px] font-semibold text-[#7A5E50] mr-1">문체:</span>
+                ${TONES.map(t => `
+                  <button type="button" onclick="setCreatorTone('${field}', '${t.id}')" class="text-[11.5px] px-2.5 py-1 rounded-lg border transition ${tone === t.id ? 'bg-[#1E4235] text-white border-[#1E4235]' : 'bg-white text-[#4E5752] border-[#DFD7CB] hover:bg-[#EEF2EE]'}">${t.label}</button>
+                `).join('')}
+              </div>
+              <button type="button" onclick="runAiCreator('${field}', false)" class="btn-terra w-full py-2 text-[13px] shadow-sm">
+                오늘 말씀에 맞춰 초안 창작하기
+              </button>
+
+              ${previewText ? `
+                <div class="rounded-xl bg-white border border-[#DFC4B4] p-3 space-y-2.5 fade-in">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-[#B4653E]">창작 초안 미리보기 · ${escapeHtml(TONES.find(x => x.id === tone)?.label || '')}</span>
+                    <span class="text-[11px] text-[#7A837D]">오늘 말씀 맞춤</span>
+                  </div>
+                  <p class="text-[13.5px] leading-relaxed text-[#1E2421] whitespace-pre-wrap">${escapeHtml(previewText)}</p>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1">
+                    <button type="button" onclick="applyCreatorPreview('${field}', 'replace')" class="btn-primary py-1.5 px-2 text-[12px]">이 글로 채우기</button>
+                    <button type="button" onclick="applyCreatorPreview('${field}', 'append')" class="btn-outline py-1.5 px-2 text-[12px]">이어 붙이기</button>
+                    <button type="button" onclick="runAiCreator('${field}', true)" class="btn-outline py-1.5 px-2 text-[12px] text-[#B4653E] border-[#E4C2B0]">다시 창작하기</button>
+                    <button type="button" onclick="closeCreatorPreview('${field}')" class="btn-outline py-1.5 px-2 text-[12px] text-[#5C6560]">닫기 / 원문 유지</button>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+
+          <textarea id="field-${field}" rows="${rows}" class="qt-textarea" placeholder="${meta.placeholder}" oninput="onFieldInput('${field}', this.value)">${escapeHtml(val)}</textarea>
+
+          <!-- Below-input AI로 다듬기 button -->
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="runPolish('${field}')" class="btn-outline px-3 py-1.5 text-[12px] text-[#1E4235] border-[#C7D6CE] bg-[#F4F8F5] hover:bg-[#E4EDE8] flex items-center gap-1">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              <span>AI로 다듬기</span>
+            </button>
+            <span class="text-[11px] text-[#7A837D]">${val.length}자</span>
+          </div>
+
+          ${polishObj ? `
+            <div class="rounded-xl border border-[#BBD0C4] bg-[#F2F7F4] p-3.5 space-y-2.5 fade-in">
+              <div class="flex items-center justify-between">
+                <span class="text-[11.5px] font-bold text-[#1E4235]">AI로 다듬기 미리보기 (의미·어조 유지)</span>
+              </div>
+              <div class="text-[13.5px] leading-relaxed text-[#1E2421] bg-white rounded-lg p-3 border border-[#DCE7E0] whitespace-pre-wrap">${escapeHtml(polishObj.polished)}</div>
+              <div class="flex gap-2 justify-end">
+                <button type="button" onclick="dismissPolish('${field}')" class="btn-outline px-3 py-1.5 text-[12px]">원문 그대로 두기</button>
+                <button type="button" onclick="acceptPolish('${field}')" class="btn-primary px-3.5 py-1.5 text-[12px]">이 글로 바꾸기</button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderTodayView() {
+      const container = document.getElementById('viewToday');
+      const p = getCurrentPassage();
+
+      // Completion Screen
+      if (state.currentStep === 5) {
+        container.innerHTML = renderCompletionView(p);
+        return;
+      }
+
+      let bodyHtml = '';
+
+      if (state.currentStep === 0) {
+        // Step 1: 본문
+        const hasVerses = p.verses && p.verses.length > 0;
+        bodyHtml = `
+          <div class="paper-card p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EFEBE2]">
+              <div>
+                <h3 class="text-[15px] font-bold text-[#1E4235]">성경 본문 읽기 · ${escapeHtml(p.ref)}</h3>
+                <p class="text-[12px] text-[#5C6560]">마음에 와닿는 구절을 탭하여 핵심 구절로 선택해 보세요.</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="changeFontSize(-2)" class="btn-outline w-8 h-8 text-[12px] font-bold" title="글자 작게">가-</button>
+                <button onclick="changeFontSize(2)" class="btn-outline w-8 h-8 text-[13px] font-bold" title="글자 크게">가+</button>
+                <button onclick="toggleReadAloud()" class="btn-outline px-2.5 h-8 text-[12px] flex items-center gap-1 ${state.speaking ? 'bg-[#1E4235] text-white border-[#1E4235]' : ''}">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                  <span>${state.speaking ? '낭독 정지' : '낭독 듣기'}</span>
+                </button>
+              </div>
+            </div>
+
+            ${hasVerses ? `
+              <div class="space-y-1 font-serif-kr" style="font-size: ${state.fontSize}px; line-height: 1.85;">
+                ${p.verses.map(v => {
+                  const selected = state.draft.selectedVerses.includes(v.n);
+                  return `
+                    <div class="verse-row ${selected ? 'selected' : ''}" onclick="toggleVerse(${v.n})">
+                      <span class="inline-block w-6 text-[12px] font-sans font-bold ${selected ? 'text-[#B4653E]' : 'text-[#2E5C4B]/70'} align-top mt-1">${v.n}</span>
+                      <span class="inline">${escapeHtml(v.t)}</span>
+                      ${selected ? '<span class="ml-1.5 text-[11px] font-sans font-semibold text-[#B4653E]">★ 핵심구절</span>' : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <p class="text-[11.5px] text-[#7A837D] pt-2 border-t border-[#EFEBE2]">
+                선택된 핵심 구절: ${state.draft.selectedVerses.length > 0 ? state.draft.selectedVerses.sort((a,b)=>a-b).map(n=>`${n}절`).join(', ') : '없음 (탭하여 선택하면 AI 창작과 말씀카드에 반영됩니다)'} · 역본: 개역한글(퍼블릭 도메인)
+              </p>
+            ` : `
+              <div class="rounded-2xl bg-[#FAF6EE] border border-[#E7DEC9] p-5 text-center space-y-2">
+                <p class="text-[14px] font-semibold text-[#1E4235]">${escapeHtml(p.ref)} · ${escapeHtml(p.sourceLabel)}</p>
+                <p class="text-[13px] text-[#5C6560] leading-relaxed">${escapeHtml(p.versesNotice || '')}</p>
+              </div>
+            `}
+          </div>
+          <div class="flex justify-end mt-4">
+            <button onclick="goStep(1)" class="btn-primary px-6 py-3 text-[14px]">다음: 살펴보기 →</button>
+          </div>
+        `;
+      } else if (state.currentStep === 1) {
+        // Step 2: 살펴보기
+        bodyHtml = `
+          <div class="space-y-4">
+            <div class="paper-card p-4 sm:p-5 space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="soft-badge">본문 요약</span>
+              </div>
+              <p class="text-[14px] leading-relaxed text-[#2C332F]">${escapeHtml(p.summary)}</p>
+              <div class="pt-3 border-t border-[#EFEBE2]">
+                <h3 class="text-[14px] font-bold text-[#1E4235] mb-2">본문 해설</h3>
+                <p class="text-[14px] leading-[1.82] text-[#2C332F]">${escapeHtml(p.commentary)}</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${p.keyThemes.map(t => `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#EEF2EE] text-[#1E4235] font-medium">#${escapeHtml(t)}</span>`).join('')}
+              </div>
+            </div>
+
+            <div class="paper-card p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-[15px] font-bold text-[#1E4235]">적용 질문 3개</h3>
+                <span class="terra-badge">AI 창작 반영</span>
+              </div>
+              <div class="space-y-2.5">
+                ${p.questions.map((q, idx) => `
+                  <div class="rounded-xl border border-[#E6E1D6] bg-[#FAF8F3] p-3.5 flex items-start gap-2.5">
+                    <span class="w-6 h-6 rounded-full bg-[#1E4235] text-white text-[12px] font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                    <div class="flex-1 space-y-2">
+                      <p class="text-[13.5px] leading-relaxed text-[#1E2421]">${escapeHtml(q)}</p>
+                      <button onclick="startWithQuestion(${idx})" class="text-[11.5px] font-semibold text-[#B4653E] hover:underline">이 질문으로 묵상하기 →</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-between mt-4 gap-2">
+            <button onclick="goStep(0)" class="btn-outline px-5 py-3 text-[14px]">← 본문</button>
+            <button onclick="goStep(2)" class="btn-primary px-6 py-3 text-[14px]">다음: 묵상하기 →</button>
+          </div>
+        `;
+      } else if (state.currentStep === 2) {
+        // Step 3: 묵상하기
+        bodyHtml = `
+          <div class="space-y-3">
+            <div class="rounded-2xl bg-[#EBF3EE] border border-[#C9DBD0] p-3.5 flex items-center justify-between gap-2 flex-wrap">
+              <p class="text-[12.5px] text-[#1E4235] font-medium">막막하다면 <strong>AI 창작</strong> 버튼을 눌러 오늘 말씀에 맞춘 초안을 먼저 받아 보세요.</p>
+              <button onclick="openBatchModal()" class="text-[12px] font-bold text-[#B4653E] hover:underline shrink-0">한 번에 5단계 창작 →</button>
+            </div>
+            ${renderWritingField('meditation', { rows: 6, badge: 'AI 창작 + 다듬기' })}
+          </div>
+          <div class="flex justify-between mt-4 gap-2">
+            <button onclick="goStep(1)" class="btn-outline px-5 py-3 text-[14px]">← 살펴보기</button>
+            <button onclick="goStep(3)" class="btn-primary px-6 py-3 text-[14px]">다음: 적용하기 →</button>
+          </div>
+        `;
+      } else if (state.currentStep === 3) {
+        // Step 4: 적용하기
+        bodyHtml = `
+          <div class="space-y-4">
+            <div class="paper-card p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-[13.5px] font-bold text-[#1E4235]">실천 제안 칩 (누르면 아래에 추가)</h3>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                ${p.actionChips.map(chip => `
+                  <button type="button" onclick="appendActionChip('${escapeHtml(chip.replace(/'/g, "\\'"))}')" class="text-left text-[13px] px-3.5 py-2.5 rounded-xl border border-[#DCE5DF] bg-[#F6F9F7] text-[#1E4235] hover:bg-[#E6EFEA] transition flex items-center justify-between gap-2">
+                    <span>${escapeHtml(chip)}</span>
+                    <span class="text-[11px] font-bold text-[#B4653E] shrink-0">+ 담기</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            ${renderWritingField('application', { rows: 5, badge: '나의 적용' })}
+          </div>
+          <div class="flex justify-between mt-4 gap-2">
+            <button onclick="goStep(2)" class="btn-outline px-5 py-3 text-[14px]">← 묵상하기</button>
+            <button onclick="goStep(4)" class="btn-primary px-6 py-3 text-[14px]">다음: 기도하기 →</button>
+          </div>
+        `;
+      } else if (state.currentStep === 4) {
+        // Step 5: 기도하기 (감사·회개 입력칸이 나의 기도 위에 배치!)
+        bodyHtml = `
+          <div class="space-y-4">
+            ${renderWritingField('thanks', { rows: 3, badge: '1 · 감사' })}
+            ${renderWritingField('repentance', { rows: 3, badge: '2 · 회개' })}
+            ${renderWritingField('prayer', { rows: 6, badge: '3 · 나의 기도' })}
+          </div>
+          <div class="flex justify-between mt-4 gap-2">
+            <button onclick="goStep(3)" class="btn-outline px-5 py-3 text-[14px]">← 적용하기</button>
+            <button onclick="completeQt()" class="btn-terra px-6 py-3 text-[14px] shadow-sm">
+              ${state.editingRecordId ? '수정 저장하기 ✓' : '큐티 완료 및 저장 ✓'}
+            </button>
+          </div>
+        `;
+      }
+
+      container.innerHTML = renderStepHeader() + bodyHtml;
+    }
+
+    function renderCompletionView(p) {
+      const cardVerse = (p.verses && p.verses.length > 0)
+        ? (state.draft.selectedVerses.length > 0
+            ? p.verses.find(v => v.n === state.draft.selectedVerses[0])
+            : p.verses[0])
+        : { n: '', t: p.summary };
+
+      return `
+        <div class="space-y-4 fade-in">
+          <div class="paper-card p-5 text-center space-y-2">
+            <span class="soft-badge">큐티 저장 완료</span>
+            <h2 class="font-serif-kr text-[21px] font-bold text-[#1E4235]">오늘의 묵상을 따뜻하게 기록했어요</h2>
+            <p class="text-[13px] text-[#5C6560]">말씀카드를 저장하거나 목장 나눔용 글을 바로 복사해 보세요.</p>
+          </div>
+
+          <!-- Shareable 말씀카드 -->
+          <div class="rounded-3xl p-6 sm:p-8 text-[#F8F5EE] shadow-lg relative overflow-hidden" style="background: linear-gradient(145deg, #1E4235 0%, #2C5B49 58%, #3B4E44 100%);">
+            <div class="absolute -right-12 -top-12 w-40 h-40 rounded-full bg-[#B4653E]/25 blur-2xl"></div>
+            <div class="relative z-10 space-y-4">
+              <div class="flex items-center justify-between text-[12px] text-[#D7E4DD]">
+                <span>${formatKoreanDate(p.date)}</span>
+                <span class="font-semibold">${escapeHtml(p.ref)}</span>
+              </div>
+              <p class="font-serif-kr text-[17.5px] sm:text-[19px] leading-[1.85] text-white">
+                “${escapeHtml(cardVerse.t)}”
+              </p>
+              <div class="pt-4 border-t border-white/20 flex items-end justify-between gap-3">
+                <div>
+                  <p class="text-[12px] text-[#F1D2C2] font-semibold">오늘의 제목</p>
+                  <p class="text-[14px] font-bold text-white">${escapeHtml(p.title)}</p>
+                </div>
+                <span class="text-[11px] text-[#C8DBD1] shrink-0">큐티인</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button onclick="openShareModal()" class="btn-primary py-3 text-[14px] flex items-center justify-center gap-1.5">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>목장 나눔용 글 보기 / 복사</span>
+            </button>
+            <button onclick="downloadVerseCard()" class="btn-outline py-3 text-[14px] flex items-center justify-center gap-1.5">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>말씀카드 이미지 저장</span>
+            </button>
+          </div>
+
+          <div class="flex justify-center gap-3 pt-1">
+            <button onclick="goStep(4)" class="text-[13px] text-[#5C6560] hover:text-[#1E4235] underline">계속 수정하기</button>
+            <span class="text-[#CCC5B8]">|</span>
+            <button onclick="startNewQt()" class="text-[13px] text-[#1E4235] font-semibold hover:underline">오늘의 큐티 화면으로</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. Calendar & Schedule View (Strictly marks unconfirmed as '확인 중')
+    // =========================================================================
+    function computeStreak() {
+      const doneDates = new Set(state.records.map(r => r.date));
+      let streak = 0;
+      const [y, m, d] = TODAY_DATE.split('-').map(Number);
+      const cursor = new Date(y, m - 1, d);
+      while (true) {
+        const iso = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+        if (doneDates.has(iso)) {
+          streak++;
+          cursor.setDate(cursor.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function renderCalendarView() {
+      const container = document.getElementById('viewCalendar');
+      const total = state.records.length;
+      const streak = computeStreak();
+      const recordedDates = new Set(state.records.map(r => r.date));
+      const [y, m] = state.calendarMonth.split('-').map(Number);
+      const firstDay = new Date(y, m - 1, 1).getDay();
+      const daysInMonth = new Date(y, m, 0).getDate();
+
+      let cells = '';
+      for (let i = 0; i < firstDay; i++) cells += `<div></div>`;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const passage = PASSAGES[iso];
+        const done = recordedDates.has(iso);
+        const isToday = iso === TODAY_DATE;
+        cells += `
+          <button onclick="${passage ? `selectDate('${iso}'); state.activeTab='today'; renderAll();` : `showToast('${iso} 본문은 현재 확인 중입니다.')`}"
+            class="aspect-square rounded-xl p-1 flex flex-col items-center justify-center border text-[12px] transition
+            ${isToday ? 'border-[#B4653E] bg-[#F9EFE9] font-bold text-[#9C5330]' : passage ? 'border-[#DCE5DF] bg-white hover:bg-[#EBF3EE] text-[#1E2421]' : 'border-transparent bg-[#F4F1EA] text-[#9A958A]'}">
+            <span>${day}</span>
+            <span class="text-[9px] leading-none mt-1 ${done ? 'text-[#1E4235] font-bold' : passage ? 'text-[#2E5C4B]' : 'text-[#A8A297]'}">
+              ${done ? '● 완료' : passage ? '확정' : '확인 중'}
+            </span>
+          </button>
+        `;
+      }
+
+      const monthDates = Array.from({ length: daysInMonth }, (_, i) => `${y}-${String(m).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`);
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <!-- Stats Row -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="paper-card p-3.5 text-center">
+              <p class="text-[11px] text-[#5C6560]">누적 큐티</p>
+              <p class="text-[20px] font-bold text-[#1E4235] mt-0.5">${total}회</p>
+            </div>
+            <div class="paper-card p-3.5 text-center">
+              <p class="text-[11px] text-[#5C6560]">연속 일수</p>
+              <p class="text-[20px] font-bold text-[#B4653E] mt-0.5">${streak}일</p>
+            </div>
+            <div class="paper-card p-3.5 text-center">
+              <p class="text-[11px] text-[#5C6560]">확인된 일정</p>
+              <p class="text-[20px] font-bold text-[#1E4235] mt-0.5">${CONFIRMED_DATES.length}일</p>
+            </div>
+          </div>
+
+          <!-- Month Toggle & Sub-tabs -->
+          <div class="paper-card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex gap-1.5">
+                <button onclick="state.calendarMonth='2026-12'; renderCalendarView();" class="px-3 py-1.5 rounded-lg text-[12.5px] font-semibold border ${state.calendarMonth === '2026-12' ? 'chip-active' : 'bg-white border-[#E2DDD3] text-[#4F5953]'}">2026년 12월</button>
+                <button onclick="state.calendarMonth='2027-01'; renderCalendarView();" class="px-3 py-1.5 rounded-lg text-[12.5px] font-semibold border ${state.calendarMonth === '2027-01' ? 'chip-active' : 'bg-white border-[#E2DDD3] text-[#4F5953]'}">2027년 1월</button>
+              </div>
+              <div class="flex gap-1 bg-[#F2EEE5] p-1 rounded-lg">
+                <button onclick="state.calendarSubTab='record'; renderCalendarView();" class="px-2.5 py-1 rounded-md text-[12px] font-medium ${state.calendarSubTab === 'record' ? 'bg-white text-[#1E4235] shadow-sm font-bold' : 'text-[#666E68]'}">달력</button>
+                <button onclick="state.calendarSubTab='schedule'; renderCalendarView();" class="px-2.5 py-1 rounded-md text-[12px] font-medium ${state.calendarSubTab === 'schedule' ? 'bg-white text-[#1E4235] shadow-sm font-bold' : 'text-[#666E68]'}">본문 일정</button>
+              </div>
+            </div>
+
+            ${state.calendarSubTab === 'record' ? `
+              <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-[#7A837D] pt-1">
+                <span class="text-[#B4653E]">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+              </div>
+              <div class="grid grid-cols-7 gap-1.5">${cells}</div>
+              <p class="text-[11.5px] text-[#6E7771] pt-1">※ 2026년 12월 21일 최신 확인분 기준이며, 미확인 날짜는 추측 없이 <strong>확인 중</strong>으로 표시했습니다.</p>
+            ` : `
+              <div class="space-y-1.5 max-h-[55vh] overflow-y-auto pr-1">
+                ${monthDates.map(iso => {
+                  const item = PASSAGES[iso];
+                  const done = recordedDates.has(iso);
+                  if (item) {
+                    return `
+                      <button onclick="selectDate('${iso}'); state.activeTab='today'; renderAll();" class="w-full text-left px-3 py-2.5 rounded-xl border border-[#DCE5DF] bg-white hover:bg-[#EBF3EE] flex items-center justify-between gap-2 transition">
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5">
+                            <span class="text-[12px] font-bold text-[#1E4235]">${iso} (${item.dayLabel})</span>
+                            ${item.isToday ? '<span class="terra-badge">오늘</span>' : ''}
+                            ${done ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#1E4235] text-white">완료</span>' : ''}
+                          </div>
+                          <p class="text-[13px] font-medium text-[#1E2421] truncate mt-0.5">${escapeHtml(item.ref)} · ${escapeHtml(item.title)}</p>
+                        </div>
+                        <span class="text-[12px] text-[#1E4235] shrink-0">열기 →</span>
+                      </button>
+                    `;
+                  }
+                  return `
+                    <div class="px-3 py-2 rounded-xl border border-dashed border-[#E2DDD3] bg-[#FAF8F3] flex items-center justify-between text-[12px] text-[#8B867C]">
+                      <span>${iso}</span>
+                      <span class="px-2 py-0.5 rounded-full bg-[#ECE8DF] text-[#7D776C] font-medium">확인 중</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. Prayer Notes View (기도제목·설명·응답 체크 + 말로 입력 & AI로 다듬기)
+    // =========================================================================
+    function renderPrayersView() {
+      const container = document.getElementById('viewPrayers');
+      const answeredCount = state.prayers.filter(p => p.answered).length;
+      const polish = state.prayerPolishPreview;
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="paper-card p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-[16px] font-bold text-[#1E4235]">기도노트 추가</h2>
+              <span class="soft-badge">총 ${state.prayers.length}건 · 응답 ${answeredCount}건</span>
+            </div>
+            <div>
+              <label class="block text-[12px] font-semibold text-[#5C6560] mb-1">기도제목</label>
+              <div class="flex gap-1.5">
+                <input id="newPrayerTitle" type="text" class="qt-input" placeholder="예: 부모님 건강과 평안을 위해" />
+                <button id="micPrayerTitle" onclick="toggleVoiceInput('newPrayerTitle', 'micPrayerTitle', true)" class="btn-outline px-2.5 shrink-0" title="말로 입력">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[12px] font-semibold text-[#5C6560] mb-1">자세한 설명 / 기도 내용</label>
+              <textarea id="newPrayerDesc" rows="3" class="qt-textarea" placeholder="상황이나 간구할 내용을 자유롭게 적어 주세요."></textarea>
+              <div class="flex items-center gap-1.5 mt-2">
+                <button id="micPrayerDesc" onclick="toggleVoiceInput('newPrayerDesc', 'micPrayerDesc', true)" class="btn-outline px-3 py-1.5 text-[12px] flex items-center gap-1">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                  <span>말로 입력</span>
+                </button>
+                <button onclick="polishPrayerInput()" class="btn-outline px-3 py-1.5 text-[12px] text-[#1E4235] border-[#C7D6CE] bg-[#F4F8F5] hover:bg-[#E4EDE8]">AI로 다듬기</button>
+              </div>
+            </div>
+
+            ${polish ? `
+              <div class="rounded-xl border border-[#BBD0C4] bg-[#F2F7F4] p-3 space-y-2 fade-in">
+                <p class="text-[11.5px] font-bold text-[#1E4235]">AI로 다듬기 미리보기</p>
+                <p class="text-[13px] bg-white rounded-lg p-2.5 border border-[#DCE7E0] text-[#1E2421] whitespace-pre-wrap">${escapeHtml(polish.polished)}</p>
+                <div class="flex gap-2 justify-end">
+                  <button onclick="state.prayerPolishPreview=null; renderPrayersView();" class="btn-outline px-3 py-1 text-[12px]">원문 그대로 두기</button>
+                  <button onclick="acceptPrayerPolish()" class="btn-primary px-3 py-1 text-[12px]">이 글로 바꾸기</button>
+                </div>
+              </div>
+            ` : ''}
+
+            <button onclick="addPrayer()" class="btn-primary w-full py-2.5 text-[13.5px]">기도제목 저장하기</button>
+          </div>
+
+          <div class="space-y-2.5">
+            ${state.prayers.length === 0 ? `
+              <div class="paper-card p-8 text-center text-[13px] text-[#7A837D]">
+                아직 저장된 기도제목이 없습니다.<br/>오늘 마음에 품은 작은 기도를 하나 남겨 보세요.
+              </div>
+            ` : state.prayers.map(item => `
+              <div class="paper-card p-4 flex items-start gap-3 ${item.answered ? 'bg-[#F4F8F5] border-[#C9DBD0]' : ''}">
+                <button onclick="togglePrayerAnswered('${item.id}')" class="w-6 h-6 rounded-full border-2 shrink-0 mt-0.5 flex items-center justify-center transition ${item.answered ? 'bg-[#1E4235] border-[#1E4235] text-white' : 'border-[#B9C2BC] hover:border-[#1E4235]'}">
+                  ${item.answered ? '✓' : ''}
+                </button>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-start justify-between gap-2">
+                    <h3 class="text-[14.5px] font-bold ${item.answered ? 'line-through text-[#5C6560]' : 'text-[#1E2421]'}">${escapeHtml(item.title)}</h3>
+                    <button onclick="askDeletePrayer('${item.id}')" class="text-[11.5px] text-[#8E9590] hover:text-red-600 shrink-0">삭제</button>
+                  </div>
+                  ${item.desc ? `<p class="text-[13px] text-[#4E5752] mt-1 leading-relaxed whitespace-pre-wrap">${escapeHtml(item.desc)}</p>` : ''}
+                  <div class="flex items-center gap-2 mt-2 text-[11px] text-[#7A837D]">
+                    <span>${escapeHtml(item.createdAt)}</span>
+                    ${item.answered ? '<span class="soft-badge">응답됨</span>' : ''}
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. History View (최근기록: 수정 시 기존 내용 복원, 삭제 시 재확인)
+    // =========================================================================
+    function renderHistoryView() {
+      const container = document.getElementById('viewHistory');
+      const list = [...state.records].sort((a, b) => (b.updatedAt || b.date).localeCompare(a.updatedAt || a.date));
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="paper-card p-4 flex items-center justify-between">
+            <div>
+              <h2 class="text-[16px] font-bold text-[#1E4235]">최근 큐티 기록</h2>
+              <p class="text-[12px] text-[#5C6560]">수정 버튼을 누르면 저장했던 5단계 내용이 그대로 복원됩니다.</p>
+            </div>
+            <span class="soft-badge">${list.length}건</span>
+          </div>
+
+          ${list.length === 0 ? `
+            <div class="paper-card p-8 text-center text-[13px] text-[#7A837D] space-y-2">
+              <p>아직 완료된 큐티 기록이 없습니다.</p>
+              <button onclick="state.activeTab='today'; renderAll();" class="btn-primary px-4 py-2 text-[12.5px]">오늘의 큐티 시작하기</button>
+            </div>
+          ` : list.map(rec => `
+            <div class="paper-card p-4 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="soft-badge">${escapeHtml(rec.date)}</span>
+                    <span class="text-[12px] font-semibold text-[#5C6560]">${escapeHtml(rec.ref)}</span>
+                  </div>
+                  <h3 class="font-serif-kr text-[16px] font-bold text-[#1E2421] mt-1">${escapeHtml(rec.title)}</h3>
+                </div>
+              </div>
+              <p class="text-[13px] text-[#4A534E] line-clamp-2 leading-relaxed">
+                ${escapeHtml(rec.meditation || rec.application || rec.prayer || '(작성된 내용이 비어 있습니다)')}
+              </p>
+              <div class="flex flex-wrap gap-1.5 pt-2 border-t border-[#EFEBE2] justify-end">
+                <button onclick="openShareModalForRecord('${rec.id}')" class="btn-outline px-3 py-1.5 text-[12px]">공유 글 보기</button>
+                <button onclick="editRecord('${rec.id}')" class="btn-outline px-3 py-1.5 text-[12px] text-[#1E4235] border-[#C7D6CE] bg-[#F4F8F5]">수정</button>
+                <button onclick="askDeleteRecord('${rec.id}')" class="btn-outline px-3 py-1.5 text-[12px] text-red-600 border-red-200 hover:bg-red-50">삭제</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 12. Actions & Interactions
+    // =========================================================================
+    window.selectDate = function(iso) {
+      if (!PASSAGES[iso]) return;
+      state.selectedDate = iso;
+      state.editingRecordId = null;
+      state.draft.selectedVerses = [];
+      state.aiCreatorPreview = {};
+      state.polishPreview = {};
+      state.currentStep = 0;
+      persistDraft();
+      renderAll();
+    };
+
+    window.goStep = function(step) {
+      state.currentStep = step;
+      renderTodayView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.changeFontSize = function(delta) {
+      state.fontSize = Math.min(22, Math.max(13, state.fontSize + delta));
+      safeSave(STORE_KEYS.PREFS, { fontSize: state.fontSize });
+      renderTodayView();
+    };
+
+    window.toggleVerse = function(verseNum) {
+      const idx = state.draft.selectedVerses.indexOf(verseNum);
+      if (idx >= 0) state.draft.selectedVerses.splice(idx, 1);
+      else state.draft.selectedVerses.push(verseNum);
+      persistDraft();
+      renderTodayView();
+    };
+
+    window.startWithQuestion = function(qIdx) {
+      const p = getCurrentPassage();
+      const q = p.questions[qIdx];
+      state.aiCreatorOpen.meditation = true;
+      state.aiCreatorKeywords.meditation = p.suggestedTopics[qIdx % p.suggestedTopics.length] || p.keyThemes[0];
+      state.currentStep = 2;
+      renderTodayView();
+      showToast(`질문 ${qIdx + 1}을 염두에 두고 묵상을 열어 두었어요.`);
+    };
+
+    window.onFieldInput = function(field, value) {
+      state.draft[field] = value;
+      persistDraft();
+    };
+
+    window.appendActionChip = function(chip) {
+      const prev = (state.draft.application || '').trim();
+      state.draft.application = prev ? `${prev}\n• ${chip}` : `• ${chip}`;
+      persistDraft();
+      renderTodayView();
+      showToast('적용 칸에 실천 제안을 담았어요.');
+    };
+
+    window.toggleAiCreator = function(field) {
+      state.aiCreatorOpen[field] = !state.aiCreatorOpen[field];
+      if (!state.aiCreatorTone[field]) state.aiCreatorTone[field] = 'warm';
+      renderTodayView();
+    };
+
+    window.addTopicKeyword = function(field, topic) {
+      const cur = parseKeywords(state.aiCreatorKeywords[field] || '');
+      if (!cur.includes(topic) && cur.length < 5) {
+        cur.push(topic);
+        state.aiCreatorKeywords[field] = cur.join(', ');
+      }
+      renderTodayView();
+    };
+
+    window.setCreatorTone = function(field, toneId) {
+      state.aiCreatorTone[field] = toneId;
+      if (state.aiCreatorPreview[field]) {
+        runAiCreator(field, false);
+        return;
+      }
+      renderTodayView();
+    };
+
+    window.runAiCreator = function(field, bumpSeed) {
+      const kw = state.aiCreatorKeywords[field] || '';
+      const tone = state.aiCreatorTone[field] || 'warm';
+      if (bumpSeed) state.aiCreatorSeed[field] = (state.aiCreatorSeed[field] || 0) + 1;
+      const seed = state.aiCreatorSeed[field] || 0;
+      state.aiCreatorPreview[field] = generateCreativeDraft(field, kw, tone, seed);
+      renderTodayView();
+      showToast(bumpSeed ? '새로운 각도로 다시 창작했어요.' : '말씀 맞춤 초안을 준비했어요.');
+    };
+
+    window.applyCreatorPreview = function(field, mode) {
+      const draftText = state.aiCreatorPreview[field];
+      if (!draftText) return;
+      if (mode === 'replace') {
+        state.draft[field] = draftText;
+        showToast('초안으로 채웠습니다.');
+      } else {
+        const cur = (state.draft[field] || '').trim();
+        state.draft[field] = cur ? `${cur}\n\n${draftText}` : draftText;
+        showToast('기존 글 뒤에 이어 붙였습니다.');
+      }
+      state.aiCreatorPreview[field] = '';
+      state.aiCreatorOpen[field] = false;
+      persistDraft();
+      renderTodayView();
+    };
+
+    window.closeCreatorPreview = function(field) {
+      state.aiCreatorPreview[field] = '';
+      renderTodayView();
+    };
+
+    window.runPolish = function(field) {
+      const orig = (state.draft[field] || '').trim();
+      if (!orig) {
+        showToast('다듬을 글을 먼저 입력하거나 AI 창작을 이용해 보세요.');
+        return;
+      }
+      const polished = polishKoreanText(orig, field);
+      state.polishPreview[field] = { original: orig, polished };
+      renderTodayView();
+    };
+
+    window.acceptPolish = function(field) {
+      const obj = state.polishPreview[field];
+      if (!obj) return;
+      state.draft[field] = obj.polished;
+      state.polishPreview[field] = null;
+      persistDraft();
+      renderTodayView();
+      showToast('다듬은 글로 바꾸었습니다.');
+    };
+
+    window.dismissPolish = function(field) {
+      state.polishPreview[field] = null;
+      renderTodayView();
+    };
+
+    // Batch Creative Modal ('한 번에 초안 창작하기')
+    window.openBatchModal = function() {
+      const p = getCurrentPassage();
+      document.getElementById('batchModalPassage').textContent = `${formatKoreanDate(p.date)} · ${p.ref} "${p.title}"`;
+      document.getElementById('batchTopicChips').innerHTML = p.suggestedTopics.map(t => `
+        <button type="button" onclick="addBatchKeyword('${escapeHtml(t)}')" class="text-[11px] px-2 py-0.5 rounded-full bg-[#FAF8F3] border border-[#E2DDD3] text-[#5C6560] hover:bg-[#EBF3EE]">+ ${escapeHtml(t)}</button>
+      `).join('');
+      renderBatchToneButtons();
+      document.getElementById('batchCreateModal').classList.remove('hidden');
+    };
+
+    window.closeBatchModal = function() {
+      document.getElementById('batchCreateModal').classList.add('hidden');
+    };
+
+    window.addBatchKeyword = function(t) {
+      const el = document.getElementById('batchKeywords');
+      const cur = parseKeywords(el.value);
+      if (!cur.includes(t) && cur.length < 5) {
+        cur.push(t);
+        el.value = cur.join(', ');
+      }
+    };
+
+    function renderBatchToneButtons() {
+      document.getElementById('batchToneButtons').innerHTML = TONES.map(t => `
+        <button type="button" onclick="state.batchTone='${t.id}'; renderBatchToneButtons(); if(state.batchPreviewData) generateBatchPreview(false);"
+          class="text-[12px] px-3 py-1.5 rounded-lg border transition ${state.batchTone === t.id ? 'bg-[#1E4235] text-white border-[#1E4235]' : 'bg-white text-[#4E5752] border-[#DFD7CB]'}">${t.label}</button>
+      `).join('');
+    }
+
+    window.generateBatchPreview = function(bumpSeed) {
+      const kw = document.getElementById('batchKeywords').value;
+      if (bumpSeed) state.batchSeed++;
+      const fields = ['meditation', 'application', 'thanks', 'repentance', 'prayer'];
+      const data = {};
+      fields.forEach(f => {
+        data[f] = generateCreativeDraft(f, kw, state.batchTone, state.batchSeed);
+      });
+      state.batchPreviewData = data;
+      const area = document.getElementById('batchPreviewArea');
+      area.innerHTML = fields.map(f => `
+        <div class="rounded-xl border border-[#E2DDD3] bg-[#FAF8F3] p-3">
+          <p class="text-[11.5px] font-bold text-[#1E4235] mb-1">${FIELD_META[f].label}</p>
+          <p class="text-[13px] leading-relaxed text-[#1E2421] whitespace-pre-wrap">${escapeHtml(data[f])}</p>
+        </div>
+      `).join('');
+      area.classList.remove('hidden');
+      document.getElementById('batchFooterActions').classList.remove('hidden');
+      showToast('5단계 맞춤 초안을 한 번에 만들었어요.');
+    };
+
+    window.applyBatchDraft = function(mode) {
+      if (!state.batchPreviewData) return;
+      ['meditation', 'application', 'thanks', 'repentance', 'prayer'].forEach(f => {
+        if (mode === 'replace') {
+          state.draft[f] = state.batchPreviewData[f];
+        } else {
+          const cur = (state.draft[f] || '').trim();
+          state.draft[f] = cur ? `${cur}\n\n${state.batchPreviewData[f]}` : state.batchPreviewData[f];
+        }
+      });
+      persistDraft();
+      closeBatchModal();
+      state.activeTab = 'today';
+      if (state.currentStep < 2 || state.currentStep === 5) state.currentStep = 2;
+      renderAll();
+      showToast(mode === 'replace' ? '5개 항목을 초안으로 채웠습니다.' : '5개 항목 뒤에 이어 붙였습니다.');
+    };
+
+    // Complete & Save QT Record
+    window.completeQt = function() {
+      const p = getCurrentPassage();
+      const nowIso = new Date().toISOString();
+      if (state.editingRecordId) {
+        const idx = state.records.findIndex(r => r.id === state.editingRecordId);
+        if (idx >= 0) {
+          state.records[idx] = {
+            ...state.records[idx],
+            date: p.date,
+            title: p.title,
+            ref: p.ref,
+            selectedVerses: [...state.draft.selectedVerses],
+            meditation: state.draft.meditation,
+            application: state.draft.application,
+            thanks: state.draft.thanks,
+            repentance: state.draft.repentance,
+            prayer: state.draft.prayer,
+            updatedAt: nowIso
+          };
+        }
+        state.editingRecordId = null;
+      } else {
+        state.records.push({
+          id: 'qt_' + Date.now(),
+          date: p.date,
+          title: p.title,
+          ref: p.ref,
+          selectedVerses: [...state.draft.selectedVerses],
+          meditation: state.draft.meditation,
+          application: state.draft.application,
+          thanks: state.draft.thanks,
+          repentance: state.draft.repentance,
+          prayer: state.draft.prayer,
+          createdAt: nowIso,
+          updatedAt: nowIso
+        });
+      }
+      safeSave(STORE_KEYS.RECORDS, state.records);
+      state.currentStep = 5;
+      renderTodayView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('오늘의 큐티가 안전하게 저장되었습니다.');
+    };
+
+    window.startNewQt = function() {
+      state.editingRecordId = null;
+      state.currentStep = 0;
+      renderTodayView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // Edit & Delete Records
+    window.editRecord = function(id) {
+      const rec = state.records.find(r => r.id === id);
+      if (!rec) return;
+      state.editingRecordId = id;
+      state.selectedDate = PASSAGES[rec.date] ? rec.date : TODAY_DATE;
+      state.draft = {
+        selectedVerses: Array.isArray(rec.selectedVerses) ? [...rec.selectedVerses] : [],
+        meditation: rec.meditation || '',
+        application: rec.application || '',
+        thanks: rec.thanks || '',
+        repentance: rec.repentance || '',
+        prayer: rec.prayer || ''
+      };
+      persistDraft();
+      state.activeTab = 'today';
+      state.currentStep = 2;
+      renderAll();
+      showToast('기존 기록을 불러왔습니다. 수정 후 저장해 주세요.');
+    };
+
+    let pendingDeleteCallback = null;
+    window.askDeleteRecord = function(id) {
+      document.getElementById('deleteModalDesc').textContent = '이 큐티 기록을 삭제할까요? 삭제 후에는 되돌릴 수 없습니다.';
+      pendingDeleteCallback = () => {
+        state.records = state.records.filter(r => r.id !== id);
+        safeSave(STORE_KEYS.RECORDS, state.records);
+        renderHistoryView();
+        showToast('기록이 삭제되었습니다.');
+      };
+      document.getElementById('deleteModal').classList.remove('hidden');
+    };
+
+    window.askDeletePrayer = function(id) {
+      document.getElementById('deleteModalDesc').textContent = '이 기도제목을 삭제할까요? 삭제 후에는 되돌릴 수 없습니다.';
+      pendingDeleteCallback = () => {
+        state.prayers = state.prayers.filter(p => p.id !== id);
+        safeSave(STORE_KEYS.PRAYERS, state.prayers);
+        renderPrayersView();
+        showToast('기도제목이 삭제되었습니다.');
+      };
+      document.getElementById('deleteModal').classList.remove('hidden');
+    };
+
+    window.closeDeleteModal = function() {
+      document.getElementById('deleteModal').classList.add('hidden');
+      pendingDeleteCallback = null;
+    };
+
+    document.getElementById('btnConfirmDelete').addEventListener('click', () => {
+      if (pendingDeleteCallback) pendingDeleteCallback();
+      closeDeleteModal();
+    });
+
+    // Prayer Notes Actions
+    window.addPrayer = function() {
+      const titleEl = document.getElementById('newPrayerTitle');
+      const descEl = document.getElementById('newPrayerDesc');
+      const title = titleEl.value.trim();
+      const desc = descEl.value.trim();
+      if (!title) {
+        showToast('기도제목을 입력해 주세요.');
+        titleEl.focus();
+        return;
+      }
+      state.prayers.unshift({
+        id: 'pr_' + Date.now(),
+        title,
+        desc,
+        answered: false,
+        createdAt: formatKoreanDate(TODAY_DATE)
+      });
+      safeSave(STORE_KEYS.PRAYERS, state.prayers);
+      state.prayerPolishPreview = null;
+      renderPrayersView();
+      showToast('기도제목이 저장되었습니다.');
+    };
+
+    window.togglePrayerAnswered = function(id) {
+      const item = state.prayers.find(p => p.id === id);
+      if (!item) return;
+      item.answered = !item.answered;
+      safeSave(STORE_KEYS.PRAYERS, state.prayers);
+      renderPrayersView();
+      showToast(item.answered ? '응답됨으로 표시했습니다!' : '진행 중으로 변경했습니다.');
+    };
+
+    window.polishPrayerInput = function() {
+      const descEl = document.getElementById('newPrayerDesc');
+      const orig = descEl.value.trim();
+      if (!orig) {
+        showToast('다듬을 기도 내용을 먼저 입력해 주세요.');
+        return;
+      }
+      state.prayerPolishPreview = {
+        original: orig,
+        polished: polishKoreanText(orig, 'prayer')
+      };
+      renderPrayersView();
+    };
+
+    window.acceptPrayerPolish = function() {
+      if (!state.prayerPolishPreview) return;
+      const descEl = document.getElementById('newPrayerDesc');
+      const polished = state.prayerPolishPreview.polished;
+      state.prayerPolishPreview = null;
+      renderPrayersView();
+      const fresh = document.getElementById('newPrayerDesc');
+      if (fresh) fresh.value = polished;
+      showToast('다듬은 기도 내용으로 바꾸었습니다.');
+    };
+
+    // Share Text Builder (Exact required order & '(작성하지 않음)' for empty items)
+    function buildShareText(passage, data) {
+      const empty = '(작성하지 않음)';
+      const valOrEmpty = (v) => (v && String(v).trim()) ? String(v).trim() : empty;
+      const fullVerses = (passage.verses && passage.verses.length > 0)
+        ? passage.verses.map(v => `${v.n} ${v.t}`).join('\n')
+        : (passage.versesNotice || empty);
+      const qList = passage.questions.map((q, i) => `${i + 1}. ${q}`).join('\n');
+
+      return [
+        `[날짜] ${formatKoreanDate(passage.date)}`,
+        `[제목] ${passage.title}`,
+        `[본문 범위] ${passage.ref} (개역한글)`,
+        ``,
+        `[본문구절 전체(개역한글)]`,
+        fullVerses,
+        ``,
+        `[본문요약]`,
+        passage.summary,
+        ``,
+        `[적용질문 3개]`,
+        qList,
+        ``,
+        `[묵상하기]`,
+        valOrEmpty(data.meditation),
+        ``,
+        `[적용하기]`,
+        valOrEmpty(data.application),
+        ``,
+        `[감사]`,
+        valOrEmpty(data.thanks),
+        ``,
+        `[회개]`,
+        valOrEmpty(data.repentance),
+        ``,
+        `[기도하기]`,
+        valOrEmpty(data.prayer)
+      ].join('\n');
+    }
+
+    window.openShareModal = function() {
+      const p = getCurrentPassage();
+      document.getElementById('sharePreviewText').textContent = buildShareText(p, state.draft);
+      document.getElementById('shareModal').classList.remove('hidden');
+    };
+
+    window.openShareModalForRecord = function(id) {
+      const rec = state.records.find(r => r.id === id);
+      if (!rec) return;
+      const p = PASSAGES[rec.date] || getCurrentPassage();
+      document.getElementById('sharePreviewText').textContent = buildShareText(p, rec);
+      document.getElementById('shareModal').classList.remove('hidden');
+    };
+
+    window.closeShareModal = function() {
+      document.getElementById('shareModal').classList.add('hidden');
+    };
+
+    window.copyShareText = function() {
+      const text = document.getElementById('sharePreviewText').textContent;
+      const fallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('목장 나눔용 글이 복사되었습니다!');
+        } catch (e) {
+          showToast('직접 선택하여 복사해 주세요.');
+        }
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('목장 나눔용 글이 복사되었습니다!'))
+          .catch(fallback);
+      } else {
+        fallback();
+      }
+    };
+
+    // Canvas Verse Card Export
+    window.downloadVerseCard = function() {
+      const p = getCurrentPassage();
+      const cardVerse = (p.verses && p.verses.length > 0)
+        ? (state.draft.selectedVerses.length > 0
+            ? p.verses.find(v => v.n === state.draft.selectedVerses[0])
+            : p.verses[0])
+        : { t: p.summary };
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1080;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
+      grad.addColorStop(0, '#1E4235');
+      grad.addColorStop(0.6, '#2B5947');
+      grad.addColorStop(1, '#3A4D43');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1080);
+
+      // Subtle warm glow
+      ctx.fillStyle = 'rgba(180, 101, 62, 0.22)';
+      ctx.beginPath();
+      ctx.arc(920, 160, 260, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(248, 245, 238, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(56, 56, 968, 968);
+
+      ctx.fillStyle = '#E0ECE5';
+      ctx.font = '600 28px "Noto Sans KR", sans-serif';
+      ctx.fillText(formatKoreanDate(p.date), 106, 148);
+      ctx.textAlign = 'right';
+      ctx.fillText(p.ref, 974, 148);
+      ctx.textAlign = 'left';
+
+      // Wrap verse text
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '500 42px "Noto Serif KR", Georgia, serif';
+      const maxWidth = 860;
+      const text = `“${cardVerse.t}”`;
+      const words = text.split(' ');
+      let line = '';
+      let y = 340;
+      for (let i = 0; i < words.length; i++) {
+        const test = line + words[i] + ' ';
+        if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+          ctx.fillText(line.trim(), 106, y);
+          line = words[i] + ' ';
+          y += 72;
+        } else {
+          line = test;
+        }
+      }
+      ctx.fillText(line.trim(), 106, y);
+
+      ctx.fillStyle = '#F0CDBB';
+      ctx.font = '600 26px "Noto Sans KR", sans-serif';
+      ctx.fillText(p.title, 106, 930);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#C9DBD0';
+      ctx.font = '500 24px "Noto Sans KR", sans-serif';
+      ctx.fillText('큐티인', 974, 930);
+
+      try {
+        const link = document.createElement('a');
+        link.download = `qt_card_${p.date}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('말씀카드 이미지를 저장했습니다.');
+      } catch (e) {
+        showToast('이미지 저장을 지원하지 않는 환경입니다.');
+      }
+    };
+
+    // PWA Install Prompt & Guide Modal
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const wrap = document.getElementById('pwaDirectInstallWrap');
+      if (wrap) wrap.classList.remove('hidden');
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const wrap = document.getElementById('pwaDirectInstallWrap');
+      if (wrap) wrap.classList.add('hidden');
+      showToast('큐티인이 홈 화면에 설치되었습니다!');
+    });
+
+    window.openInstallModal = function() {
+      document.getElementById('installModal').classList.remove('hidden');
+    };
+    window.closeInstallModal = function() {
+      document.getElementById('installModal').classList.add('hidden');
+    };
+    window.triggerPwaInstall = async function() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch (e) {}
+      deferredInstallPrompt = null;
+      closeInstallModal();
+    };
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+    // Boot
+    initApp();
+  </script>
+</body>
+</html>
